@@ -30,6 +30,7 @@ rename **Unreleased** to the version and date, then start a new empty
   `--api-query`.
 - The `checklists` group: create, read, update, and delete checklists and
   their check items, and read a checklist's board and cards.
+- The `labels` group: create, read, update, and delete board labels.
 
 ### Changed
 

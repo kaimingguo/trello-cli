@@ -854,6 +854,80 @@ fn card_actions_page_with_all() {
     assert!(parse(&["cards", "actions", "list", "c1", "--all", "--page", "1"]).is_err());
 }
 
+/// Every label command, with the request Trello documents for it, written
+/// out independently of the inventory.
+#[test]
+fn label_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (
+            &[
+                "labels",
+                "create",
+                "--name",
+                "Urgent",
+                "--color",
+                "red",
+                "--id-board",
+                "b1",
+            ],
+            Post,
+            "/1/labels",
+            &[("name", "Urgent"), ("color", "red"), ("idBoard", "b1")],
+        ),
+        (
+            &["labels", "get", "lb1", "--fields", "name,color"],
+            Get,
+            "/1/labels/lb1",
+            &[("fields", "name,color")],
+        ),
+        (
+            &[
+                "labels", "update", "lb1", "--name", "Later", "--color", "sky",
+            ],
+            Put,
+            "/1/labels/lb1",
+            &[("name", "Later"), ("color", "sky")],
+        ),
+        (&["labels", "delete", "lb1"], Delete, "/1/labels/lb1", &[]),
+        (
+            &[
+                "labels", "field", "update", "lb1", "color", "--value", "lime",
+            ],
+            Put,
+            "/1/labels/lb1/color",
+            &[("value", "lime")],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(pairs(&request), expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+    let labels: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("labels "))
+        .collect();
+    assert_eq!(covered, labels, "every label command has a case");
+
+    // Creating a label needs a name, a color, and a board.
+    for missing in [
+        &["labels", "create", "--color", "red", "--id-board", "b1"][..],
+        &["labels", "create", "--name", "x", "--id-board", "b1"],
+        &["labels", "create", "--name", "x", "--color", "red"],
+    ] {
+        assert!(parse(missing).is_err(), "{missing:?}");
+    }
+}
+
 /// Every checklist command, with the request Trello documents for it,
 /// written out independently of the inventory.
 #[test]

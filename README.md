@@ -18,7 +18,7 @@ and Linux.
 
 ## Status
 
-The client is in development toward v1. 125 of the 262 commands in the
+The client is in development toward v1. 130 of the 262 commands in the
 inventory run today:
 
 | Group | Commands |
@@ -28,12 +28,13 @@ inventory run today:
 | `actions` | 16 |
 | `checklists` | 12 |
 | `lists` | 11 |
+| `labels` | 5 |
 | `search` | 2 |
 
 `cards next` and `cards previous` come on top of the inventory. The `auth`,
 `profile`, and `skill` utilities are complete. The remaining groups, which
 are `members`, `workspaces`, `enterprises`, `notifications`,
-`custom-fields`, `tokens`, `labels`, `plugins`, `webhooks`, `applications`,
+`custom-fields`, `tokens`, `plugins`, `webhooks`, `applications`,
 `batch`, and `emoji`, are mapped but not yet runnable.
 `cargo xtask inventory coverage` prints the current numbers.
 
@@ -46,8 +47,8 @@ available yet.
 
 ### Smaller improvements
 
-- **More groups.** Continue toward full coverage with `labels` and
-  `members`. `checklists` and `search` have landed. For example,
+- **More groups.** Continue toward full coverage with `members`.
+  `checklists`, `labels`, and `search` have landed. For example,
   `trello checklists check-items create CHECKLIST_ID --name "Write tests"`
   adds an item, and
   `trello search --api-query "release notes"` searches cards, boards, and
