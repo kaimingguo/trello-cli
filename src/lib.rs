@@ -12,6 +12,7 @@ pub mod credentials;
 pub mod error;
 pub mod http;
 pub mod inventory;
+pub mod names;
 pub mod output;
 pub mod pagination;
 pub mod plan;
@@ -249,7 +250,9 @@ fn execute_api(
     } else {
         Context::resolve(global, query)?
     };
+    let env = |name: &str| std::env::var_os(name);
     let mut request = api::build_request(route, matches, &mut api::Stdin)?;
+    let lookup = names::prepare(route, matches, &env, &mut request)?;
     // `--all` exists only on routes with a pagination rule.
     let paging = route
         .pagination
@@ -258,10 +261,15 @@ fn execute_api(
     if let Some(rule) = paging {
         request = pagination::first_page(rule, request);
     }
-    let env = |name: &str| std::env::var_os(name);
     if global.dry_run {
         warn_if_deprecated(route);
-        let plan = plan::http(&context.facts(&env, global), route, matches, &request)?;
+        if lookup.is_some() {
+            request.set_query("idList", names::LIST_PLACEHOLDER);
+        }
+        let mut plan = plan::http(&context.facts(&env, global), route, matches, &request)?;
+        if let Some(lookup) = &lookup {
+            names::add_plan_steps(&mut plan, lookup)?;
+        }
         return context.emit_plan(&plan);
     }
     let credentials = if route.auth.required {
@@ -276,6 +284,12 @@ fn execute_api(
     };
     warn_if_deprecated(route);
     let client = HttpClient::new(ClientOptions::from_env(global.network(), env))?;
+    if let Some(lookup) = &lookup {
+        let list = names::resolve(lookup, &mut |lookup_request| {
+            api::call(&client, lookup_request, credentials.as_ref())
+        })?;
+        request.set_query("idList", list);
+    }
     if let Some(destination) = download {
         return download_to(&client, &request, credentials.as_ref(), &destination);
     }

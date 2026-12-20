@@ -91,6 +91,11 @@ stderr as `trello: <message>` with an optional `note:` line.
   parameters go to the URL. Body fields become a JSON object. File flags and
   `--form` entries become a multipart body. Path segments are
   percent-encoded one at a time.
+- `names.rs` adds `--board` and `--list` to `cards create`. `prepare`
+  checks them, and the `TRELLO_DEFAULT_BOARD` and `TRELLO_DEFAULT_LIST`
+  defaults, before any request. `resolve` looks up the board and its open
+  lists through a `send` closure, so tests need no server; the dry-run adds
+  the lookups to the plan as steps.
 
 ### HTTP
 

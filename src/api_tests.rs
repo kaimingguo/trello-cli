@@ -722,7 +722,7 @@ fn custom_field_values_are_sent_as_json_bodies() {
 #[test]
 fn cards_are_created_with_query_fields_and_an_optional_upload() {
     let (route, plain) =
-        request(&["cards", "create", "--list", "l1", "--name", "Ship it"]).unwrap();
+        request(&["cards", "create", "--id-list", "l1", "--name", "Ship it"]).unwrap();
     assert_eq!(route.command, "cards create");
     assert_eq!((plain.method(), plain.path()), (Method::Post, "/1/cards"));
     assert_eq!(
@@ -749,8 +749,9 @@ fn cards_are_created_with_query_fields_and_an_optional_upload() {
     );
     assert!(upload.is_transfer());
 
-    // The list is required.
-    assert!(parse(&["cards", "create", "--name", "x"]).is_err());
+    // `--board` and `--list` stand in for `--id-list`; `names` resolves them.
+    assert!(parse(&["cards", "create", "--name", "x"]).is_ok());
+    assert!(parse(&["cards", "create", "--list", "Inbox", "--id-list", "l1"]).is_err());
 }
 
 #[test]

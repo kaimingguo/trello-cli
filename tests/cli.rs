@@ -9,13 +9,15 @@ use predicates::prelude::*;
 use serde_json::{Value, json};
 use trello_cli::config::{Platform, default_path};
 
-const ENV_VARS: [&str; 6] = [
+const ENV_VARS: [&str; 8] = [
     "TRELLO_PROFILE",
     "TRELLO_OUTPUT",
     "TRELLO_API_KEY",
     "TRELLO_API_TOKEN",
     "TRELLO_TOKEN",
     "TRELLO_CA_BUNDLE",
+    "TRELLO_DEFAULT_BOARD",
+    "TRELLO_DEFAULT_LIST",
 ];
 
 /// A temporary home directory and the config path the binary will use inside it.
@@ -833,7 +835,8 @@ fn cards_help_lists_operations_and_upload_flags() {
     let create = help(&["cards", "create", "--help"]);
     assert!(create.contains("--file-source <PATH>"), "{create}");
     assert!(create.contains("--form <NAME=VALUE>"), "{create}");
-    assert!(create.contains("[alias: --list]"), "{create}");
+    assert!(create.contains("--board <NAME|ID>"), "{create}");
+    assert!(create.contains("--list <NAME|ID>"), "{create}");
     let attach = help(&["cards", "attachments", "create", "--help"]);
     assert!(attach.contains("--file <PATH>"), "{attach}");
     assert!(
@@ -857,6 +860,115 @@ fn cards_need_credentials_and_valid_arguments() {
     ] {
         fails(&mut sandbox.trello(), args, 2);
     }
+}
+
+#[test]
+fn card_targets_by_name_are_checked_before_credentials() {
+    // No board, flag, or default: a usage error before credentials matter.
+    let stderr = fails(
+        &mut Sandbox::new().trello(),
+        &["cards", "create", "--name", "x"],
+        2,
+    );
+    assert!(stderr.contains("--board"), "{stderr}");
+    let stderr = fails(
+        Sandbox::new().trello().env("TRELLO_DEFAULT_LIST", "Inbox"),
+        &["cards", "create", "--name", "x"],
+        2,
+    );
+    assert!(stderr.contains("TRELLO_DEFAULT_BOARD"), "{stderr}");
+    // `--id-list` excludes the name flags.
+    fails(
+        &mut Sandbox::new().trello(),
+        &["cards", "create", "--id-list", "l1", "--board", "GTD"],
+        2,
+    );
+    // A board is enough; the lookup then needs credentials.
+    let stderr = fails(
+        Sandbox::new().trello().env("TRELLO_DEFAULT_BOARD", "GTD"),
+        &["cards", "create", "--name", "x"],
+        3,
+    );
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+}
+
+#[test]
+fn card_target_dry_run_shows_the_lookups_without_sending() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .env("TRELLO_DEFAULT_BOARD", "GTD")
+        .env("TRELLO_DEFAULT_LIST", "Inbox")
+        .args([
+            "cards",
+            "create",
+            "--list",
+            "Waiting",
+            "--name",
+            "Call back",
+        ])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        plan["params"],
+        json!([
+            {"name": "name", "value": "Call back"},
+            {"name": "idList", "value": "LIST_ID"},
+        ])
+    );
+    let steps: Vec<&str> = plan["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|step| step.as_str().unwrap())
+        .collect();
+    let board = steps
+        .iter()
+        .position(|step| step.starts_with("Find the open board named \"GTD\": GET "))
+        .unwrap_or_else(|| panic!("{steps:#?}"));
+    assert!(
+        steps[board + 1].starts_with("Find the open list named \"Waiting\" on the board"),
+        "{steps:#?}"
+    );
+    assert!(steps[board + 3].starts_with("Send POST "), "{steps:#?}");
+
+    // A list ID is used as it is.
+    let output = proxy
+        .trello(&sandbox)
+        .args(["cards", "create", "--list", "60aa11bb22cc33dd44ee55ff"])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        plan["params"],
+        json!([{"name": "idList", "value": "60aa11bb22cc33dd44ee55ff"}])
+    );
+    assert!(!plan.to_string().contains("Find the open"), "{plan}");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn card_target_lookup_reports_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["cards", "create", "--board", "GTD", "--name", "x"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("GET"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
 }
 
 #[test]
@@ -912,7 +1024,14 @@ fn unreadable_upload_files_exit_1_before_any_request() {
 fn form_uploads_cannot_read_stdin() {
     let output = Sandbox::new()
         .trello()
-        .args(["cards", "create", "--list", "l1", "--form", "fileSource=@-"])
+        .args([
+            "cards",
+            "create",
+            "--id-list",
+            "l1",
+            "--form",
+            "fileSource=@-",
+        ])
         .write_stdin("bytes")
         .output()
         .unwrap();

@@ -11,6 +11,19 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+### Added
+
+- `cards create --board <NAME|ID>` and `--list <NAME|ID>` find the list by
+  exact name, with `TRELLO_DEFAULT_BOARD` and `TRELLO_DEFAULT_LIST` as
+  defaults and the board's leftmost list as the fallback. Unknown names exit
+  4; ambiguous names exit 2 and list the matching IDs. A dry-run shows the
+  lookups.
+
+### Changed
+
+- `cards create --list` is no longer an alias of `--id-list`: it takes a
+  name or a 24-digit list ID. `--id-list` is unchanged.
+
 ## [0.1.0] - 2026-12-18
 
 The first release: a command-line client for the Trello REST API on macOS,

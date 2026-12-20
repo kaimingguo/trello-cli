@@ -8,6 +8,8 @@ description: Read and change Trello boards, lists, cards, and other Trello data 
 The `trello` command calls the Trello REST API. Commands read
 `trello <group> [<operation>] [<arguments>] [<options>]`, such as
 `trello boards get <id>` or `trello cards create --list <id> --name <name>`.
+`cards create` also takes `--board <name|id> --list <name>`, which look up
+the list by exact name.
 
 ## Discover commands with help
 

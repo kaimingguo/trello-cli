@@ -747,7 +747,8 @@ mod tests {
         let create = find("cards create");
         let id_list = create.params.iter().find(|p| p.name == "idList").unwrap();
         assert_eq!(id_list.flag, "id-list");
-        assert_eq!(id_list.aliases, ["list"]);
+        // `--list` is a separate flag that also takes names; see `names`.
+        assert!(id_list.aliases.is_empty());
 
         for command in ["search all", "search members"] {
             let query = find(command)

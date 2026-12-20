@@ -36,37 +36,9 @@ runnable. `cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap: v0.2
 
-The next release is planned to make everyday card work faster. None of this
-is available yet.
-
-### Boards and lists by name, with defaults
-
-Today, creating a card needs a list ID, which means looking up the board and
-its lists first. v0.2 resolves names instead, and can fall back to defaults:
-
-```sh
-export TRELLO_DEFAULT_BOARD="GTD"
-export TRELLO_DEFAULT_LIST="Inbox"
-
-trello cards create --name "Write report"                     # default board and list
-trello cards create --board "GTD" --name "Write report"       # a board by name
-trello cards create --board "GTD" --list "Waiting" --name "Call back"
-```
-
-- **Board:** `--board <NAME|ID>`, or `TRELLO_DEFAULT_BOARD` when the flag is
-  absent.
-- **List:** `--list <NAME|ID>`, or `TRELLO_DEFAULT_LIST` when the flag is
-  absent. Without either, the card goes to the board's first list, the
-  leftmost one.
-- **Scripts keep working:** `--list` still accepts a list ID, and
-  `--id-list` is unchanged.
-- **Matching:**
-  - Names match open boards and lists exactly.
-  - A name that matches nothing fails with a "not found" error.
-  - A name that matches several fails and lists their IDs; the CLI never
-    guesses.
-- **Dry-run:** names cannot be looked up offline, so a dry-run plan shows
-  the lookups a live run would make.
+The next release makes everyday card work faster. Finding boards and lists by
+name has landed; see "Cards by board and list name". The rest is not
+available yet.
 
 ### Move cards between lists
 
@@ -207,8 +179,7 @@ print a warning on stderr when run.
 
 - **Path IDs** are positional arguments: `trello cards get CARD_ID`.
 - **Request parameters** are kebab-case flags named after Trello's
-  parameters: `idList` becomes `--id-list`. Some flags have aliases, such as
-  `cards create --list` for `--id-list`.
+  parameters: `idList` becomes `--id-list`.
 - **Booleans** take explicit `true` or `false`. **Comma-separated**
   parameters take one value (`--fields name,url`). **Repeated** parameters
   repeat the flag. Giving a single-value flag twice is an error.
@@ -216,6 +187,41 @@ print a warning on stderr when run.
   options. For example, the search commands take `--api-query`, because
   `--query` is the local result filter.
 - **Default operations**: `trello boards` is `trello boards list`.
+
+### Cards by board and list name
+
+`cards create` finds the list by name, so a card needs no list ID. Defaults
+can stand in for the flags:
+
+```sh
+export TRELLO_DEFAULT_BOARD="GTD"
+export TRELLO_DEFAULT_LIST="Inbox"
+
+trello cards create --name "Write report"                     # default board and list
+trello cards create --board "GTD" --name "Write report"       # a board by name
+trello cards create --board "GTD" --list "Waiting" --name "Call back"
+```
+
+- **Board:** `--board <NAME|ID>`, or `TRELLO_DEFAULT_BOARD` when the flag is
+  absent.
+- **List:** `--list <NAME|ID>`, or `TRELLO_DEFAULT_LIST` when the flag is
+  absent. Without either, the card goes to the board's first list, the
+  leftmost one.
+- **IDs:** a 24-digit hexadecimal value is an ID. A list ID is used as it
+  is and needs no board. `--id-list <ID>` still works and cannot be combined
+  with `--board` or `--list`.
+- **Matching:**
+  - Names match open boards and lists exactly, including case.
+  - A name that matches nothing fails with a "not found" error (exit 4).
+  - A name that matches several fails and lists their IDs (exit 2); the CLI
+    never guesses.
+- **No board:** without `--board`, `TRELLO_DEFAULT_BOARD`, a list ID, or
+  `--id-list`, the command exits 2 before any request.
+- **Requests:** a board name is looked up with
+  `GET /1/members/me/boards?filter=open&fields=name`, and the board's lists
+  with `GET /1/boards/{id}/lists?filter=open&fields=name,pos`.
+- **Dry-run:** names cannot be looked up offline, so the plan shows the
+  lookups a live run would make, and `LIST_ID` stands in for the list's ID.
 
 ### Request bodies
 
@@ -312,6 +318,8 @@ then the profile, then built-in defaults.
 | `TRELLO_API_KEY` | The API key, before the profile's. |
 | `TRELLO_API_TOKEN` | The token, before `TRELLO_TOKEN` and the credential store. |
 | `TRELLO_CA_BUNDLE` | A PEM file of extra trusted root certificates. |
+| `TRELLO_DEFAULT_BOARD` | The board for `cards create` without `--board`. |
+| `TRELLO_DEFAULT_LIST` | The list for `cards create` without `--list`. |
 | `HTTPS_PROXY`, `NO_PROXY` | Proxy settings. |
 
 With both `TRELLO_API_KEY` and `TRELLO_API_TOKEN` set, the CLI never touches
