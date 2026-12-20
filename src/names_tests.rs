@@ -318,7 +318,7 @@ fn plans_show_the_lookups_before_the_request() {
         board: name("GTD"),
         list: Some("Inbox".to_owned()),
     };
-    add_plan_steps(&mut plan, &lookup).unwrap();
+    add_plan_steps(&mut plan, &lookup, &Redactor::default()).unwrap();
     assert_eq!(
         plan.steps,
         [
@@ -342,4 +342,30 @@ fn plans_show_the_lookups_before_the_request() {
             "Take the board's leftmost open list: GET https://api.trello.com/1/boards/{BOARD_ID}/lists?filter=open&fields=name%2Cpos"
         )
     );
+}
+
+#[test]
+fn plan_steps_redact_secrets() {
+    let mut plan = HttpPlan {
+        dry_run: true,
+        kind: PlanKind::Http,
+        command: "cards create".to_owned(),
+        steps: vec!["Send POST https://api.trello.com/1/cards".to_owned()],
+        method: "POST".to_owned(),
+        path: "/1/cards".to_owned(),
+        params: Vec::new(),
+        body: None,
+        auth_required: true,
+        pagination: Pagination::Single,
+        download: None,
+    };
+    let lookup = Lookup {
+        board: name("token-secret-1"),
+        list: Some("key-secret-1".to_owned()),
+    };
+    let redactor = Redactor::new(["token-secret-1", "key-secret-1"]);
+    add_plan_steps(&mut plan, &lookup, &redactor).unwrap();
+    let text = plan.steps.join("\n");
+    assert!(!text.contains("secret-1"), "{text}");
+    assert!(text.contains(crate::http::REDACTED), "{text}");
 }

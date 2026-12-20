@@ -170,10 +170,13 @@ print a warning on stderr when run.
 
 - **Path IDs** are positional arguments: `trello cards get CARD_ID`.
 - **Trello URLs as IDs:** a card or board URL works wherever a card or
-  board ID does, such as `trello cards get https://trello.com/c/AbCd1234/...`
-  or `--board https://trello.com/b/...`. The CLI sends the URL's short
-  link, which Trello accepts as an ID. A board URL where a card is expected,
-  or a Trello URL for anything else, exits 2. Other URLs are left alone.
+  board ID does: path IDs such as `trello cards get https://trello.com/c/AbCd1234/...`,
+  `--board`, and the card and board ID flags, such as `--id-card`,
+  `--id-board`, and `search --id-boards` (each comma-separated item). The
+  CLI sends the URL's short link, which Trello accepts as an ID. A board
+  URL where a card is expected, or a Trello URL for anything else, exits 2;
+  the error names the argument without repeating the URL. Other URLs are
+  left alone.
 - **Request parameters** are kebab-case flags named after Trello's
   parameters: `idList` becomes `--id-list`.
 - **Booleans** take explicit `true` or `false`. **Comma-separated**

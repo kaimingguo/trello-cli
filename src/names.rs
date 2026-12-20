@@ -19,7 +19,7 @@ use serde_json::Value;
 use url::Url;
 
 use crate::error::{CliError, ExitStatus, Result};
-use crate::http::{API_BASE, ApiRequest};
+use crate::http::{API_BASE, ApiRequest, Redactor};
 use crate::inventory::{Method, Route};
 use crate::links::{self, Kind};
 use crate::plan::HttpPlan;
@@ -196,13 +196,16 @@ pub fn plan_steps(lookup: &Lookup) -> Result<Vec<String>> {
 }
 
 /// Add the lookups to a `cards create` plan, before the request they feed.
-pub fn add_plan_steps(plan: &mut HttpPlan, lookup: &Lookup) -> Result<()> {
-    insert_before_send(plan, plan_steps(lookup)?);
+pub fn add_plan_steps(plan: &mut HttpPlan, lookup: &Lookup, redactor: &Redactor) -> Result<()> {
+    insert_before_send(plan, plan_steps(lookup)?, redactor);
     Ok(())
 }
 
-/// Put `steps` before the plan's request step.
-pub(crate) fn insert_before_send(plan: &mut HttpPlan, steps: Vec<String>) {
+/// Put `steps`, redacted, before the plan's request step.
+pub(crate) fn insert_before_send(plan: &mut HttpPlan, steps: Vec<String>, redactor: &Redactor) {
+    // The steps hold user input, such as names and IDs, so they are
+    // redacted like the rest of the plan.
+    let steps = steps.iter().map(|step| redactor.redact(step));
     let send = plan
         .steps
         .iter()

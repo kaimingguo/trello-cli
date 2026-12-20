@@ -52,7 +52,7 @@ fn misplaced_or_unknown_trello_urls_are_usage_errors() {
         (
             "https://trello.com/b/Zz9Yy8Xx/gtd",
             Some(Kind::Card),
-            "CARD takes a card ID or URL, but https://trello.com/b/Zz9Yy8Xx/gtd is a board URL",
+            "CARD takes a card ID or URL, but the URL given is a board URL",
         ),
         (
             "https://trello.com/c/AbCd1234",
@@ -62,12 +62,12 @@ fn misplaced_or_unknown_trello_urls_are_usage_errors() {
         (
             "https://trello.com/w/team",
             Some(Kind::Board),
-            "is not a Trello card or board URL",
+            "the Trello URL given for",
         ),
         (
             "https://trello.com/c/",
             Some(Kind::Card),
-            "is not a Trello card or board URL",
+            "the Trello URL given for",
         ),
     ] {
         let label = if expected.is_some() { "CARD" } else { "ID" };
@@ -83,4 +83,63 @@ fn path_kinds_follow_the_segment_before_the_id() {
     assert_eq!(path_kind(route("boards get"), "id"), Some(Kind::Board));
     assert_eq!(path_kind(route("lists get"), "id"), None);
     assert_eq!(path_kind(route("cards update"), "nope"), None);
+}
+
+#[test]
+fn errors_never_repeat_the_url() {
+    for (value, expected) in [
+        (
+            "https://user:hunter2@trello.com/b/Zz9Yy8Xx?token=secret#frag",
+            Some(Kind::Card),
+        ),
+        (
+            "https://trello.com/1/authorize?key=secret&token=secret",
+            Some(Kind::Board),
+        ),
+        ("https://trello.com/c/AbCd1234?token=secret", None),
+    ] {
+        let error = id(value, expected, "ID").unwrap_err().to_string();
+        for part in ["hunter2", "secret", "frag", "Zz9Yy8Xx", "AbCd1234"] {
+            assert!(!error.contains(part), "{part}: {error}");
+        }
+    }
+}
+
+#[test]
+fn card_and_board_parameters_take_urls() {
+    assert_eq!(param_kind("idCard"), Some(Kind::Card));
+    assert_eq!(param_kind("idCardSource"), Some(Kind::Card));
+    assert_eq!(param_kind("idBoards"), Some(Kind::Board));
+    assert_eq!(param_kind("idList"), None);
+    assert_eq!(
+        param_value(
+            "https://trello.com/b/Zz9Yy8Xx/gtd,b2",
+            Kind::Board,
+            true,
+            "--id-boards"
+        )
+        .unwrap(),
+        "Zz9Yy8Xx,b2"
+    );
+    assert_eq!(
+        param_value(
+            "https://trello.com/c/AbCd1234/x",
+            Kind::Card,
+            false,
+            "--id-card"
+        )
+        .unwrap(),
+        "AbCd1234"
+    );
+    let error = param_value(
+        "https://trello.com/c/AbCd1234",
+        Kind::Board,
+        false,
+        "--id-board",
+    )
+    .unwrap_err();
+    assert!(
+        error.to_string().starts_with("--id-board takes a board ID"),
+        "{error}"
+    );
 }

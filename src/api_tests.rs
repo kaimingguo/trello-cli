@@ -1388,7 +1388,37 @@ fn trello_urls_stand_for_card_and_board_ids() {
     ])
     .unwrap();
     assert_eq!(board.path(), "/1/boards/Zz9Yy8Xx/lists");
+    let (_, checklist) = request(&[
+        "checklists",
+        "create",
+        "--id-card",
+        "https://trello.com/c/AbCd1234/7-report",
+    ])
+    .unwrap();
+    assert_eq!(pairs(&checklist), [pair("idCard", "AbCd1234")]);
+    let (_, search) = request(&[
+        "search",
+        "--api-query",
+        "x",
+        "--id-boards",
+        "https://trello.com/b/Zz9Yy8Xx/gtd,b2",
+    ])
+    .unwrap();
+    assert_eq!(
+        pairs(&search),
+        [pair("query", "x"), pair("idBoards", "Zz9Yy8Xx,b2")]
+    );
     for args in [
+        &[
+            "labels",
+            "create",
+            "--name",
+            "x",
+            "--color",
+            "red",
+            "--id-board",
+            "https://trello.com/c/AbCd1234",
+        ][..],
         &["boards", "get", "https://trello.com/c/AbCd1234"][..],
         &["lists", "get", "https://trello.com/b/Zz9Yy8Xx"],
         &["cards", "get", "https://trello.com/w/team"],

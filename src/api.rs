@@ -490,8 +490,18 @@ pub fn build_request(
         let values: Vec<&String> = values.collect();
         match param.location {
             ParamLocation::Query => {
+                let kind = crate::links::param_kind(&param.name);
                 for value in values {
-                    request = request.query(param.name.clone(), value.clone());
+                    let value = match kind {
+                        Some(kind) => crate::links::param_value(
+                            value,
+                            kind,
+                            param.encoding == Encoding::Csv,
+                            &format!("--{}", param.flag),
+                        )?,
+                        None => value.clone(),
+                    };
+                    request = request.query(param.name.clone(), value);
                 }
             }
             ParamLocation::Body => {

@@ -956,6 +956,37 @@ fn card_target_dry_run_shows_the_lookups_without_sending() {
 }
 
 #[test]
+fn lookup_and_move_plans_redact_secrets() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    for args in [
+        &[
+            "cards",
+            "create",
+            "--board",
+            "token-secret-1",
+            "--list",
+            "key-secret-1",
+        ][..],
+        &["cards", "next", "token-secret-1"],
+    ] {
+        let output = proxy
+            .trello(&sandbox)
+            .env("TRELLO_API_KEY", "key-secret-1")
+            .env("TRELLO_API_TOKEN", "token-secret-1")
+            .args(args)
+            .args(["--dry-run", "-o", "json"])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(!stdout.contains("secret-1"), "{args:?}: {stdout}");
+        assert!(stdout.contains("redacted"), "{args:?}: {stdout}");
+    }
+    assert!(!proxy.connected());
+}
+
+#[test]
 fn card_target_lookup_reports_network_failure_without_secrets() {
     let output = offline_with_credentials(&Sandbox::new())
         .args(["cards", "create", "--board", "GTD", "--name", "x"])

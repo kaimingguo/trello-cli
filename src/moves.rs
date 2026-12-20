@@ -12,7 +12,7 @@ use clap::{Arg, ArgMatches, Command};
 use serde_json::Value;
 
 use crate::error::{CliError, ExitStatus, Result};
-use crate::http::{API_BASE, ApiRequest};
+use crate::http::{API_BASE, ApiRequest, Redactor};
 use crate::inventory::{self, Method, Route};
 use crate::names;
 use crate::plan::HttpPlan;
@@ -114,7 +114,12 @@ pub fn check(card: &str) -> Result<()> {
 
 /// The plan for a move: the lookups, then the update with a placeholder
 /// list. `update` is the plan `plan::http` built for [`move_request`].
-pub fn plan(direction: Direction, card: &str, mut update: HttpPlan) -> Result<HttpPlan> {
+pub fn plan(
+    direction: Direction,
+    card: &str,
+    mut update: HttpPlan,
+    redactor: &Redactor,
+) -> Result<HttpPlan> {
     let card_target =
         card_request(card)?.url(&url::Url::parse(API_BASE).expect("API_BASE is a valid URL"));
     update.command = direction.command();
@@ -131,6 +136,7 @@ pub fn plan(direction: Direction, card: &str, mut update: HttpPlan) -> Result<Ht
                 direction.side()
             ),
         ],
+        redactor,
     );
     Ok(update)
 }

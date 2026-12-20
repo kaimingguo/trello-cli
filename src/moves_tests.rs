@@ -132,7 +132,7 @@ fn plans_show_the_reads_before_the_update() {
         pagination: Pagination::Single,
         download: None,
     };
-    let plan = plan(Direction::Previous, "c1", update).unwrap();
+    let plan = plan(Direction::Previous, "c1", update, &Redactor::default()).unwrap();
     assert_eq!(plan.command, "cards previous");
     assert_eq!(plan.steps.len(), 6);
     assert_eq!(
@@ -156,4 +156,25 @@ fn plans_show_the_reads_before_the_update() {
         request.query_pairs(),
         [("idList".to_owned(), "LIST_ID".to_owned())]
     );
+}
+
+#[test]
+fn plan_steps_redact_secrets() {
+    let update = HttpPlan {
+        dry_run: true,
+        kind: PlanKind::Http,
+        command: "cards update".to_owned(),
+        steps: vec!["Send PUT https://api.trello.com/1/cards/<redacted>".to_owned()],
+        method: "PUT".to_owned(),
+        path: "/1/cards/<redacted>".to_owned(),
+        params: Vec::new(),
+        body: None,
+        auth_required: true,
+        pagination: Pagination::Single,
+        download: None,
+    };
+    let redactor = Redactor::new(["token-secret-1"]);
+    let plan = plan(Direction::Next, "token-secret-1", update, &redactor).unwrap();
+    let text = plan.steps.join("\n");
+    assert!(!text.contains("token-secret-1"), "{text}");
 }

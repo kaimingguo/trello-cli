@@ -283,7 +283,8 @@ fn execute_api(
         }
         let mut plan = plan::http(&context.facts(&env, global), route, matches, &request)?;
         if let Some(lookup) = &lookup {
-            names::add_plan_steps(&mut plan, lookup)?;
+            let redactor = context.facts(&env, global).redactor();
+            names::add_plan_steps(&mut plan, lookup, &redactor)?;
         }
         return context.emit_plan(&plan);
     }
@@ -335,7 +336,8 @@ fn execute_move(
     if global.dry_run {
         let request = moves::planned_request(card)?;
         let update = plan::http(&context.facts(&env, global), route, matches, &request)?;
-        return context.emit_plan(&moves::plan(direction, card, update)?);
+        let redactor = context.facts(&env, global).redactor();
+        return context.emit_plan(&moves::plan(direction, card, update, &redactor)?);
     }
     let credentials = credentials::require(
         &env,
