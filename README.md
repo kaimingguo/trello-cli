@@ -18,7 +18,7 @@ and Linux.
 
 ## Status
 
-The client is in development toward v1. 111 of the 262 commands in the
+The client is in development toward v1. 113 of the 262 commands in the
 inventory run today:
 
 | Group | Commands |
@@ -27,12 +27,14 @@ inventory run today:
 | `cards` | 42 |
 | `actions` | 16 |
 | `lists` | 11 |
+| `search` | 2 |
 
-The `auth`, `profile`, and `skill` utilities are complete. The remaining
-groups, which are `members`, `workspaces`, `enterprises`, `checklists`,
-`notifications`, `custom-fields`, `tokens`, `labels`, `plugins`, `webhooks`,
-`search`, `applications`, `batch`, and `emoji`, are mapped but not yet
-runnable. `cargo xtask inventory coverage` prints the current numbers.
+`cards next` and `cards previous` come on top of the inventory. The `auth`,
+`profile`, and `skill` utilities are complete. The remaining groups, which
+are `members`, `workspaces`, `enterprises`, `checklists`, `notifications`,
+`custom-fields`, `tokens`, `labels`, `plugins`, `webhooks`, `applications`,
+`batch`, and `emoji`, are mapped but not yet runnable.
+`cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap: v0.2
 
@@ -43,8 +45,10 @@ available yet.
 
 ### Smaller improvements
 
-- **More groups.** Continue toward full coverage, starting with `search`,
-  `checklists`, `labels`, and `members`.
+- **More groups.** Continue toward full coverage with `checklists`,
+  `labels`, and `members`. `search` has landed:
+  `trello search --api-query "release notes"` searches cards, boards, and
+  more, and `trello search members --api-query ada` finds members.
 
 ## Install
 

@@ -854,6 +854,97 @@ fn card_actions_page_with_all() {
     assert!(parse(&["cards", "actions", "list", "c1", "--all", "--page", "1"]).is_err());
 }
 
+/// Every search command, with the request Trello documents for it, written
+/// out independently of the inventory.
+#[test]
+fn search_commands_map_to_the_documented_requests() {
+    use Method::Get;
+    let cases: &[MappingCase] = &[
+        (
+            &["search", "--api-query", "release notes"],
+            Get,
+            "/1/search",
+            &[("query", "release notes")],
+        ),
+        (
+            &[
+                "search",
+                "all",
+                "--api-query",
+                "is:open due:week",
+                "--model-types",
+                "cards,boards",
+                "--id-boards",
+                "b1,b2",
+                "--card-fields",
+                "name,url",
+                "--cards-limit",
+                "50",
+                "--cards-page",
+                "2",
+                "--partial",
+                "true",
+            ],
+            Get,
+            "/1/search",
+            &[
+                ("query", "is:open due:week"),
+                ("idBoards", "b1,b2"),
+                ("modelTypes", "cards,boards"),
+                ("card_fields", "name,url"),
+                ("cards_limit", "50"),
+                ("cards_page", "2"),
+                ("partial", "true"),
+            ],
+        ),
+        (
+            &[
+                "search",
+                "members",
+                "--api-query",
+                "ada",
+                "--limit",
+                "5",
+                "--id-board",
+                "b1",
+                "--only-org-members",
+                "false",
+            ],
+            Get,
+            "/1/search/members",
+            &[
+                ("query", "ada"),
+                ("limit", "5"),
+                ("idBoard", "b1"),
+                ("onlyOrgMembers", "false"),
+            ],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(pairs(&request), expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+    let search: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("search "))
+        .collect();
+    assert_eq!(covered, search, "every search command has a case");
+
+    // The query is required, and --all pages through cards.
+    assert!(parse(&["search", "all"]).is_err());
+    assert!(parse(&["search", "--api-query", "x", "--all", "--cards-page", "1"]).is_err());
+    assert!(parse(&["search", "--api-query", "x", "--all"]).is_ok());
+}
+
 /// Every list command, with the request Trello documents for it, written
 /// out independently of the inventory.
 #[test]

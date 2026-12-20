@@ -18,6 +18,9 @@ pub const ROUTES_JSON: &str = include_str!("../inventory/routes.json");
 /// branches add their commands here as they land; the coverage report
 /// distinguishes these from routes that are only mapped.
 pub const IMPLEMENTED: &[&str] = &[
+    // feat/search-commands.
+    "search all",
+    "search members",
     // feat/lists-commands.
     "lists actions list",
     "lists archive-all-cards",

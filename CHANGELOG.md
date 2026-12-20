@@ -25,6 +25,9 @@ rename **Unreleased** to the version and date, then start a new empty
   wherever a card or board ID does, including `--board` and `cards next`.
 - When Trello rejects a change because the token lacks permission, the
   error suggests `trello auth login --scope read,write`.
+- The `search` group: `search all` (the default operation, with `--all`
+  to page through cards) and `search members`. The search text is
+  `--api-query`.
 
 ### Changed
 
