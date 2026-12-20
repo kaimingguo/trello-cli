@@ -28,6 +28,8 @@ rename **Unreleased** to the version and date, then start a new empty
 - The `search` group: `search all` (the default operation, with `--all`
   to page through cards) and `search members`. The search text is
   `--api-query`.
+- The `checklists` group: create, read, update, and delete checklists and
+  their check items, and read a checklist's board and cards.
 
 ### Changed
 

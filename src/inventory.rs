@@ -18,6 +18,19 @@ pub const ROUTES_JSON: &str = include_str!("../inventory/routes.json");
 /// branches add their commands here as they land; the coverage report
 /// distinguishes these from routes that are only mapped.
 pub const IMPLEMENTED: &[&str] = &[
+    // feat/checklists-commands.
+    "checklists board get",
+    "checklists cards list",
+    "checklists check-items create",
+    "checklists check-items delete",
+    "checklists check-items get",
+    "checklists check-items list",
+    "checklists create",
+    "checklists delete",
+    "checklists field get",
+    "checklists field update",
+    "checklists get",
+    "checklists update",
     // feat/search-commands.
     "search all",
     "search members",

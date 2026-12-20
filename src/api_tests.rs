@@ -854,6 +854,199 @@ fn card_actions_page_with_all() {
     assert!(parse(&["cards", "actions", "list", "c1", "--all", "--page", "1"]).is_err());
 }
 
+/// Every checklist command, with the request Trello documents for it,
+/// written out independently of the inventory.
+#[test]
+fn checklist_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (
+            &[
+                "checklists",
+                "create",
+                "--id-card",
+                "c1",
+                "--name",
+                "Launch",
+                "--pos",
+                "top",
+                "--id-checklist-source",
+                "cl0",
+            ],
+            Post,
+            "/1/checklists",
+            &[
+                ("idCard", "c1"),
+                ("name", "Launch"),
+                ("pos", "top"),
+                ("idChecklistSource", "cl0"),
+            ],
+        ),
+        (
+            &[
+                "checklists",
+                "get",
+                "cl1",
+                "--cards",
+                "all",
+                "--check-items",
+                "all",
+                "--check-item-fields",
+                "name,state",
+                "--fields",
+                "name",
+            ],
+            Get,
+            "/1/checklists/cl1",
+            &[
+                ("cards", "all"),
+                ("checkItems", "all"),
+                ("checkItem_fields", "name,state"),
+                ("fields", "name"),
+            ],
+        ),
+        (
+            &[
+                "checklists",
+                "update",
+                "cl1",
+                "--name",
+                "Done",
+                "--pos",
+                "bottom",
+            ],
+            Put,
+            "/1/checklists/cl1",
+            &[("name", "Done"), ("pos", "bottom")],
+        ),
+        (
+            &["checklists", "delete", "cl1"],
+            Delete,
+            "/1/checklists/cl1",
+            &[],
+        ),
+        (
+            &["checklists", "field", "get", "cl1", "name"],
+            Get,
+            "/1/checklists/cl1/name",
+            &[],
+        ),
+        (
+            &[
+                "checklists",
+                "field",
+                "update",
+                "cl1",
+                "pos",
+                "--value",
+                "top",
+            ],
+            Put,
+            "/1/checklists/cl1/pos",
+            &[("value", "top")],
+        ),
+        (
+            &["checklists", "board", "get", "cl1", "--fields", "name,url"],
+            Get,
+            "/1/checklists/cl1/board",
+            &[("fields", "name,url")],
+        ),
+        (
+            &["checklists", "cards", "list", "cl1"],
+            Get,
+            "/1/checklists/cl1/cards",
+            &[],
+        ),
+        (
+            &[
+                "checklists",
+                "check-items",
+                "list",
+                "cl1",
+                "--filter",
+                "all",
+                "--fields",
+                "name",
+            ],
+            Get,
+            "/1/checklists/cl1/checkItems",
+            &[("filter", "all"), ("fields", "name")],
+        ),
+        (
+            &[
+                "checklists",
+                "check-items",
+                "create",
+                "cl1",
+                "--name",
+                "Write tests",
+                "--pos",
+                "bottom",
+                "--checked",
+                "false",
+                "--due",
+                "2027-01-04T09:00:00Z",
+                "--due-reminder",
+                "60",
+                "--id-member",
+                "m1",
+            ],
+            Post,
+            "/1/checklists/cl1/checkItems",
+            &[
+                ("name", "Write tests"),
+                ("pos", "bottom"),
+                ("checked", "false"),
+                ("due", "2027-01-04T09:00:00Z"),
+                ("dueReminder", "60"),
+                ("idMember", "m1"),
+            ],
+        ),
+        (
+            &[
+                "checklists",
+                "check-items",
+                "get",
+                "cl1",
+                "ci1",
+                "--fields",
+                "name",
+            ],
+            Get,
+            "/1/checklists/cl1/checkItems/ci1",
+            &[("fields", "name")],
+        ),
+        (
+            &["checklists", "check-items", "delete", "cl1", "ci1"],
+            Delete,
+            "/1/checklists/cl1/checkItems/ci1",
+            &[],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(pairs(&request), expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+    let checklists: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("checklists "))
+        .collect();
+    assert_eq!(covered, checklists, "every checklist command has a case");
+
+    // A checklist needs a card, and a check item needs a name.
+    assert!(parse(&["checklists", "create", "--name", "x"]).is_err());
+    assert!(parse(&["checklists", "check-items", "create", "cl1"]).is_err());
+}
+
 /// Every search command, with the request Trello documents for it, written
 /// out independently of the inventory.
 #[test]
