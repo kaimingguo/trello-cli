@@ -37,13 +37,12 @@ runnable. `cargo xtask inventory coverage` prints the current numbers.
 ## Roadmap: v0.2
 
 The next release makes everyday card work faster. Finding boards and lists by
-name, moving cards between lists, Trello URLs as IDs, and the write
-permission hint have landed. The rest is not available yet.
+name, moving cards between lists, Trello URLs as IDs, the write permission
+hint, and readable single-object tables have landed. The rest is not
+available yet.
 
 ### Smaller improvements
 
-- **Readable dry-runs in tables.** A single object renders as name and value
-  rows instead of one wide row.
 - **More groups.** Continue toward full coverage, starting with `search`,
   `checklists`, `labels`, and `members`.
 
@@ -350,8 +349,8 @@ profile default. Without one, the CLI prints `table` on a terminal and
 | `jsonc` | JSON preceded by a `// trello result` or `// trello dry-run` comment. |
 | `yaml` | One YAML document with JSON-compatible values. |
 | `yamlc` | YAML preceded by a `# trello result` or `# trello dry-run` comment. |
-| `table` | Rows with headers, for people. |
-| `tsv` | The same rows, tab-separated, with each cell encoded as JSON. |
+| `table` | Rows with headers, for people. A single object, such as one card or a dry-run plan, reads down the page as `key` and `value` rows. |
+| `tsv` | Rows, tab-separated, with each cell encoded as JSON. A single object is one row. |
 | `none` | Nothing; only the exit status and diagnostics. |
 
 Output never contains ANSI escapes. API results keep Trello's response

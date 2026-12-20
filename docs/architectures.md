@@ -182,7 +182,8 @@ stderr as `trello: <message>` with an optional `note:` line.
 - `output/mod.rs`: format selection (flag, environment, profile, then
   table for a terminal or JSON) and `render` for the seven formats. The
   `jsonc` and `yamlc` header names the document kind: result or dry-run.
-- `output/rows.rs`: the row model shared by `table` and `tsv`.
+- `output/rows.rs`: the row model shared by `table` and `tsv`. A table
+  shows a single object as `key`/`value` rows instead.
 - `output/yaml.rs`: a small YAML emitter for JSON values.
 - `plan.rs`: dry-run plans (`HttpPlan`, `ActionPlan`; `SkillPlan` lives in
   `skill.rs`). `Facts` describes what a plan may know: environment, profile,

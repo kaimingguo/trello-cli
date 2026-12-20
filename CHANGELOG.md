@@ -30,6 +30,8 @@ rename **Unreleased** to the version and date, then start a new empty
 
 - `cards create --list` is no longer an alias of `--id-list`: it takes a
   name or a 24-digit list ID. `--id-list` is unchanged.
+- `table` output shows a single object, such as one card or a dry-run plan,
+  as `key` and `value` rows instead of one wide row. `tsv` is unchanged.
 
 ## [0.1.0] - 2026-12-18
 
