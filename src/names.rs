@@ -192,20 +192,25 @@ pub fn plan_steps(lookup: &Lookup) -> Result<Vec<String>> {
 
 /// Add the lookups to a `cards create` plan, before the request they feed.
 pub fn add_plan_steps(plan: &mut HttpPlan, lookup: &Lookup) -> Result<()> {
+    insert_before_send(plan, plan_steps(lookup)?);
+    Ok(())
+}
+
+/// Put `steps` before the plan's request step.
+pub(crate) fn insert_before_send(plan: &mut HttpPlan, steps: Vec<String>) {
     let send = plan
         .steps
         .iter()
         .position(|step| step.starts_with("Send "))
         .unwrap_or(plan.steps.len());
-    plan.steps.splice(send..send, plan_steps(lookup)?);
-    Ok(())
+    plan.steps.splice(send..send, steps);
 }
 
 /// One open board or list, as the lookups return it.
-struct Named {
-    id: String,
-    name: String,
-    pos: f64,
+pub(crate) struct Named {
+    pub id: String,
+    pub name: String,
+    pub pos: f64,
 }
 
 fn named(response: Value, what: &str) -> Result<Vec<Named>> {
@@ -274,17 +279,31 @@ pub fn resolve(
             format!(" on board {name:?}"),
         ),
     };
-    let mut lists = named(send(&lists_request(&board)?)?, "lists")?;
+    let lists = open_lists(&board, send)?;
     match &lookup.list {
         Some(name) => only_named(lists, name, "list", &label),
         None => {
-            // Trello returns lists in board order; sort in case it did not.
-            lists.sort_by(|a, b| a.pos.total_cmp(&b.pos));
             lists.into_iter().next().map(|list| list.id).ok_or_else(|| {
                 CliError::new(ExitStatus::Api, format!("there is no open list{label}"))
             })
         }
     }
+}
+
+/// A board's open lists, left to right.
+pub(crate) fn open_lists(
+    board: &str,
+    send: &mut dyn FnMut(&ApiRequest) -> Result<Value>,
+) -> Result<Vec<Named>> {
+    let mut lists = named(send(&lists_request(board)?)?, "lists")?;
+    // Trello returns lists in board order; sort in case it did not.
+    lists.sort_by(|a, b| a.pos.total_cmp(&b.pos));
+    Ok(lists)
+}
+
+/// The URL of the open-lists lookup for `board`, for a dry-run step.
+pub(crate) fn lists_target(board: &str) -> Result<String> {
+    Ok(target(&lists_request(board)?))
 }
 
 #[cfg(test)]

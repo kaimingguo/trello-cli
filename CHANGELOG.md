@@ -18,6 +18,9 @@ rename **Unreleased** to the version and date, then start a new empty
   defaults and the board's leftmost list as the fallback. Unknown names exit
   4; ambiguous names exit 2 and list the matching IDs. A dry-run shows the
   lookups.
+- `cards next CARD` and `cards previous CARD` move a card to the open list
+  on its right or left. At the edge they exit 4 and leave the card
+  unchanged.
 
 ### Changed
 

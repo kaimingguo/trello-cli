@@ -12,6 +12,7 @@ pub mod credentials;
 pub mod error;
 pub mod http;
 pub mod inventory;
+pub mod moves;
 pub mod names;
 pub mod output;
 pub mod pagination;
@@ -55,6 +56,15 @@ where
         Ok(matches) => matches,
         Err(error) => return report_parse_error(&error),
     };
+    if let Some((direction, card)) = moves::selected(&matches) {
+        let result = GlobalOptions::from_arg_matches(&matches)
+            .map_err(|error| CliError::usage(error.to_string()))
+            .and_then(|global| {
+                let query = load_query(&global, None)?;
+                execute_move(&global, query, direction, card, &matches)
+            });
+        return finish(result);
+    }
     let result = match api::selected(&matches) {
         Some((route, route_matches)) => GlobalOptions::from_arg_matches(&matches)
             .map_err(|error| CliError::usage(error.to_string()))
@@ -72,6 +82,10 @@ where
             Err(error) => return report_parse_error(&error),
         },
     };
+    finish(result)
+}
+
+fn finish(result: Result<()>) -> ExitStatus {
     match result {
         Ok(()) => ExitStatus::Success,
         Err(error) => {
@@ -301,6 +315,37 @@ fn execute_api(
     };
     // The query runs once, on the combined pages.
     context.emit(&value, route.method != Method::Get)
+}
+
+/// Run `cards next` or `cards previous`: read the card and its board's
+/// lists, then move the card one open list over.
+fn execute_move(
+    global: &GlobalOptions,
+    query: Option<Query>,
+    direction: moves::Direction,
+    card: &str,
+    matches: &ArgMatches,
+) -> Result<()> {
+    moves::check(card)?;
+    let context = Context::resolve(global, query)?;
+    let env = |name: &str| std::env::var_os(name);
+    let route = moves::update_route();
+    if global.dry_run {
+        let request = moves::planned_request(card)?;
+        let update = plan::http(&context.facts(&env, global), route, matches, &request)?;
+        return context.emit_plan(&moves::plan(direction, card, update)?);
+    }
+    let credentials = credentials::require(
+        &env,
+        &context.profile,
+        context.config.profile(&context.profile),
+        &KeyringStore,
+    )?;
+    let client = HttpClient::new(ClientOptions::from_env(global.network(), env))?;
+    let value = moves::run(direction, card, &mut |request| {
+        api::call(&client, request, Some(&credentials))
+    })?;
+    context.emit(&value, true)
 }
 
 /// Stream a binary response to its destination. A file is checked again,

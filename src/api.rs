@@ -85,7 +85,10 @@ pub(crate) fn tree(routes: impl Iterator<Item = &'static Route>) -> Node {
 
 /// Add the grouped REST commands to the root command.
 pub fn augment(root: Command) -> Command {
-    crate::names::with_card_target_args(augment_with(root, routes()))
+    crate::moves::with_move_commands(crate::names::with_card_target_args(augment_with(
+        root,
+        routes(),
+    )))
 }
 
 pub(crate) fn augment_with(root: Command, routes: impl Iterator<Item = &'static Route>) -> Command {

@@ -96,6 +96,11 @@ stderr as `trello: <message>` with an optional `note:` line.
   defaults, before any request. `resolve` looks up the board and its open
   lists through a `send` closure, so tests need no server; the dry-run adds
   the lookups to the plan as steps.
+- `moves.rs` adds `cards next` and `cards previous`, which take several
+  requests and so are not inventory routes. `run()` dispatches them before
+  `api::selected`. `moves::run` reads the card and its board's open lists
+  through a `send` closure, then updates the card; the dry-run plan is the
+  `cards update` plan with the reads added as steps.
 
 ### HTTP
 

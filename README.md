@@ -37,20 +37,8 @@ runnable. `cargo xtask inventory coverage` prints the current numbers.
 ## Roadmap: v0.2
 
 The next release makes everyday card work faster. Finding boards and lists by
-name has landed; see "Cards by board and list name". The rest is not
-available yet.
-
-### Move cards between lists
-
-```sh
-trello cards next CARD_ID       # move to the list on the right
-trello cards previous CARD_ID   # move to the list on the left
-```
-
-- Lists are taken in board order, left to right, skipping closed lists.
-- If the card is already in the rightmost list (or leftmost, for
-  `previous`), the command fails and says there is no next (or previous)
-  list. The card is not changed.
+name and moving cards between lists have landed; see "Cards by board and
+list name" and "Moving cards between lists". The rest is not available yet.
 
 ### Smaller improvements
 
@@ -222,6 +210,23 @@ trello cards create --board "GTD" --list "Waiting" --name "Call back"
   with `GET /1/boards/{id}/lists?filter=open&fields=name,pos`.
 - **Dry-run:** names cannot be looked up offline, so the plan shows the
   lookups a live run would make, and `LIST_ID` stands in for the list's ID.
+
+### Moving cards between lists
+
+```sh
+trello cards next CARD_ID       # move to the list on the right
+trello cards previous CARD_ID   # move to the list on the left
+```
+
+- Lists are taken in board order, left to right, skipping closed lists.
+- If the card is already in the rightmost list (or leftmost, for
+  `previous`), the command exits 4 and says there is no next (or previous)
+  list. The card is not changed. A card in a closed list also exits 4.
+- A move reads the card (`GET /1/cards/{id}?fields=idList,idBoard`), then
+  its board's open lists, then sends `PUT /1/cards/{id}?idList=...`. The
+  result is Trello's response to the update.
+- A dry-run shows the reads and the update, with `LIST_ID` in place of the
+  list a live run would pick.
 
 ### Request bodies
 

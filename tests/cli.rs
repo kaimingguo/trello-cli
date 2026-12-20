@@ -972,6 +972,73 @@ fn card_target_lookup_reports_network_failure_without_secrets() {
 }
 
 #[test]
+fn card_moves_have_help_and_check_arguments_first() {
+    let sandbox = Sandbox::new();
+    let output = sandbox.trello().args(["cards", "--help"]).output().unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(help.contains("next") && help.contains("previous"), "{help}");
+    let output = sandbox
+        .trello()
+        .args(["cards", "next", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(help.contains("<CARD>"), "{help}");
+    assert!(help.contains("PUT /1/cards/{id}"), "{help}");
+
+    fails(&mut sandbox.trello(), &["cards", "next"], 2);
+    fails(&mut sandbox.trello(), &["cards", "previous", ".."], 2);
+    let stderr = fails(&mut sandbox.trello(), &["cards", "next", "c1"], 3);
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+}
+
+#[test]
+fn card_move_dry_run_sends_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["cards", "next", "c1", "--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "cards next");
+    assert_eq!(plan["method"], "PUT");
+    assert_eq!(plan["path"], "/1/cards/c1");
+    assert_eq!(
+        plan["params"],
+        json!([{"name": "idList", "value": "LIST_ID"}])
+    );
+    let steps = plan["steps"].to_string();
+    assert!(
+        steps.contains("GET https://api.trello.com/1/cards/c1"),
+        "{steps}"
+    );
+    assert!(steps.contains("on its right"), "{steps}");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn card_move_reports_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["cards", "previous", "c1"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("GET"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn attachment_upload_dry_run_names_the_file_without_sending() {
     let sandbox = Sandbox::new();
     let proxy = WatchedProxy::new();
