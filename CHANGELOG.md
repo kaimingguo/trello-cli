@@ -23,6 +23,8 @@ rename **Unreleased** to the version and date, then start a new empty
   unchanged.
 - Card and board URLs, such as `https://trello.com/c/AbCd1234/...`, work
   wherever a card or board ID does, including `--board` and `cards next`.
+- When Trello rejects a change because the token lacks permission, the
+  error suggests `trello auth login --scope read,write`.
 
 ### Changed
 

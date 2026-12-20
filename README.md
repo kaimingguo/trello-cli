@@ -37,13 +37,11 @@ runnable. `cargo xtask inventory coverage` prints the current numbers.
 ## Roadmap: v0.2
 
 The next release makes everyday card work faster. Finding boards and lists by
-name, moving cards between lists, and Trello URLs as IDs have landed; see
-"Commands". The rest is not available yet.
+name, moving cards between lists, Trello URLs as IDs, and the write
+permission hint have landed. The rest is not available yet.
 
 ### Smaller improvements
 
-- **Write permission hint.** When Trello rejects a change because the token
-  is read-only, the error suggests `trello auth login --scope read,write`.
 - **Readable dry-runs in tables.** A single object renders as name and value
   rows instead of one wide row.
 - **More groups.** Continue toward full coverage, starting with `search`,
@@ -301,6 +299,11 @@ or `TRELLO_PROFILE`; the default is `default`.
 | `trello auth token --token-stdin` | Validate and save an existing token. |
 | `trello auth status [--check]` | Show where the key and token come from; `--check` verifies them with Trello. |
 | `trello auth logout [--revoke]` | Remove the stored token, optionally revoking it first. |
+
+`auth login` asks for read access unless `--scope` says otherwise. When
+Trello rejects a change because the token lacks permission ("unauthorized
+card permission requested"), the error exits 3 and suggests
+`trello auth login --scope read,write`.
 
 Tokens are validated before they are saved. Prefer `--token-stdin` or
 environment variables to a positional token, which can appear in shell
