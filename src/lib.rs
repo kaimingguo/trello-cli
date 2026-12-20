@@ -12,6 +12,7 @@ pub mod credentials;
 pub mod error;
 pub mod http;
 pub mod inventory;
+pub mod links;
 pub mod moves;
 pub mod names;
 pub mod output;
@@ -326,6 +327,7 @@ fn execute_move(
     card: &str,
     matches: &ArgMatches,
 ) -> Result<()> {
+    let card = &links::id(card, Some(links::Kind::Card), "CARD")?;
     moves::check(card)?;
     let context = Context::resolve(global, query)?;
     let env = |name: &str| std::env::var_os(name);

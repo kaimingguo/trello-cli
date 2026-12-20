@@ -468,12 +468,16 @@ pub fn build_request(
     let args: Vec<String> = route
         .positionals()
         .map(|param| {
-            matches
+            let value = matches
                 .get_one::<String>(&positional_id(&param.name))
-                .cloned()
-                .unwrap_or_default()
+                .map_or("", String::as_str);
+            crate::links::id(
+                value,
+                crate::links::path_kind(route, &param.name),
+                &screaming(&param.name),
+            )
         })
-        .collect();
+        .collect::<Result<_>>()?;
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let mut request = ApiRequest::for_route(route, &args)?;
 

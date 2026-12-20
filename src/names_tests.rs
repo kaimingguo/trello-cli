@@ -120,6 +120,25 @@ fn flags_take_precedence_over_defaults() {
 }
 
 #[test]
+fn board_urls_are_ids_and_list_urls_are_rejected() {
+    let (lookup, _) = prepared(&["--board", "https://trello.com/b/Zz9Yy8Xx/gtd"], &[]).unwrap();
+    assert_eq!(
+        lookup,
+        Some(Lookup {
+            board: Ref::Id("Zz9Yy8Xx".to_owned()),
+            list: None
+        })
+    );
+    for args in [
+        &["--board", "https://trello.com/c/AbCd1234"][..],
+        &["--board", "GTD", "--list", "https://trello.com/c/AbCd1234"],
+    ] {
+        let error = prepared(args, &[]).unwrap_err();
+        assert_eq!(error.status(), ExitStatus::Usage, "{args:?}");
+    }
+}
+
+#[test]
 fn a_list_name_without_a_board_is_a_usage_error() {
     for (args, vars) in [
         (&[][..], &[][..]),

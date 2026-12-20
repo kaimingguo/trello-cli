@@ -37,13 +37,11 @@ runnable. `cargo xtask inventory coverage` prints the current numbers.
 ## Roadmap: v0.2
 
 The next release makes everyday card work faster. Finding boards and lists by
-name and moving cards between lists have landed; see "Cards by board and
-list name" and "Moving cards between lists". The rest is not available yet.
+name, moving cards between lists, and Trello URLs as IDs have landed; see
+"Commands". The rest is not available yet.
 
 ### Smaller improvements
 
-- **Trello URLs as IDs.** Paste a card or board URL, such as
-  `https://trello.com/c/AbCd1234/...`, wherever an ID is expected.
 - **Write permission hint.** When Trello rejects a change because the token
   is read-only, the error suggests `trello auth login --scope read,write`.
 - **Readable dry-runs in tables.** A single object renders as name and value
@@ -166,6 +164,11 @@ print a warning on stderr when run.
 ### Arguments and flags
 
 - **Path IDs** are positional arguments: `trello cards get CARD_ID`.
+- **Trello URLs as IDs:** a card or board URL works wherever a card or
+  board ID does, such as `trello cards get https://trello.com/c/AbCd1234/...`
+  or `--board https://trello.com/b/...`. The CLI sends the URL's short
+  link, which Trello accepts as an ID. A board URL where a card is expected,
+  or a Trello URL for anything else, exits 2. Other URLs are left alone.
 - **Request parameters** are kebab-case flags named after Trello's
   parameters: `idList` becomes `--id-list`.
 - **Booleans** take explicit `true` or `false`. **Comma-separated**

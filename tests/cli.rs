@@ -1023,6 +1023,34 @@ fn card_move_dry_run_sends_nothing() {
 }
 
 #[test]
+fn trello_urls_work_as_ids_in_dry_runs() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let url = "https://trello.com/c/AbCd1234/42-write-report";
+    for (args, path) in [
+        (&["cards", "get", url][..], "/1/cards/AbCd1234"),
+        (&["cards", "next", url], "/1/cards/AbCd1234"),
+    ] {
+        let output = proxy
+            .trello(&sandbox)
+            .args(args)
+            .args(["--dry-run", "-o", "json"])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(plan["path"], path, "{args:?}");
+    }
+    let stderr = fails(
+        &mut sandbox.trello(),
+        &["boards", "get", url, "--dry-run"],
+        2,
+    );
+    assert!(stderr.contains("is a card URL"), "{stderr}");
+    assert!(!proxy.connected());
+}
+
+#[test]
 fn card_move_reports_network_failure_without_secrets() {
     let output = offline_with_credentials(&Sandbox::new())
         .args(["cards", "previous", "c1"])

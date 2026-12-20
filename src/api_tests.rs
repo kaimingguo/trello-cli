@@ -1019,6 +1019,28 @@ fn list_usage_errors_are_rejected_while_parsing() {
 }
 
 #[test]
+fn trello_urls_stand_for_card_and_board_ids() {
+    let (_, card) = request(&["cards", "get", "https://trello.com/c/AbCd1234/7-report"]).unwrap();
+    assert_eq!(card.path(), "/1/cards/AbCd1234");
+    let (_, board) = request(&[
+        "boards",
+        "lists",
+        "list",
+        "https://trello.com/b/Zz9Yy8Xx/gtd",
+    ])
+    .unwrap();
+    assert_eq!(board.path(), "/1/boards/Zz9Yy8Xx/lists");
+    for args in [
+        &["boards", "get", "https://trello.com/c/AbCd1234"][..],
+        &["lists", "get", "https://trello.com/b/Zz9Yy8Xx"],
+        &["cards", "get", "https://trello.com/w/team"],
+    ] {
+        let error = request(args).unwrap_err();
+        assert_eq!(error.status(), ExitStatus::Usage, "{args:?}");
+    }
+}
+
+#[test]
 fn flags_validate_types_and_reject_duplicate_scalars() {
     for args in [
         &["boards", "update", "b1", "--closed", "yes"][..],

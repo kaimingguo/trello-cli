@@ -21,6 +21,8 @@ rename **Unreleased** to the version and date, then start a new empty
 - `cards next CARD` and `cards previous CARD` move a card to the open list
   on its right or left. At the edge they exit 4 and leave the card
   unchanged.
+- Card and board URLs, such as `https://trello.com/c/AbCd1234/...`, work
+  wherever a card or board ID does, including `--board` and `cards next`.
 
 ### Changed
 

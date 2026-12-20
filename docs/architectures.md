@@ -91,6 +91,9 @@ stderr as `trello: <message>` with an optional `note:` line.
   parameters go to the URL. Body fields become a JSON object. File flags and
   `--form` entries become a multipart body. Path segments are
   percent-encoded one at a time.
+- `links.rs` turns Trello card and board URLs into short links.
+  `api::build_request` applies it to path arguments, using the segment
+  before the placeholder (`cards` or `boards`) to check the URL's kind.
 - `names.rs` adds `--board` and `--list` to `cards create`. `prepare`
   checks them, and the `TRELLO_DEFAULT_BOARD` and `TRELLO_DEFAULT_LIST`
   defaults, before any request. `resolve` looks up the board and its open

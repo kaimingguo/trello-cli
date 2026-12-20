@@ -21,6 +21,7 @@ use url::Url;
 use crate::error::{CliError, ExitStatus, Result};
 use crate::http::{API_BASE, ApiRequest};
 use crate::inventory::{Method, Route};
+use crate::links::{self, Kind};
 use crate::plan::HttpPlan;
 
 pub const DEFAULT_BOARD_VAR: &str = "TRELLO_DEFAULT_BOARD";
@@ -44,12 +45,14 @@ pub enum Ref {
 }
 
 impl Ref {
-    fn parse(value: &str) -> Self {
-        if is_id(value) {
-            Ref::Id(value.to_owned())
+    /// A board: an ID, a board URL (as its short link), or a name.
+    fn board(value: &str) -> Result<Self> {
+        let id = links::id(value, Some(Kind::Board), "--board")?;
+        Ok(if is_id(&id) || id != value {
+            Ref::Id(id)
         } else {
-            Ref::Name(value.to_owned())
-        }
+            Ref::Name(id)
+        })
     }
 }
 
@@ -106,7 +109,9 @@ pub fn prepare(
     if route.command != COMMAND || matches.contains_id(ID_LIST_FLAG) {
         return Ok(None);
     }
-    let list = given(matches, LIST, env, DEFAULT_LIST_VAR)?;
+    let list = given(matches, LIST, env, DEFAULT_LIST_VAR)?
+        .map(|list| links::id(&list, None, "--list"))
+        .transpose()?;
     if let Some(id) = list.as_deref().filter(|list| is_id(list)) {
         request.set_query(ID_LIST, id);
         return Ok(None);
@@ -120,7 +125,7 @@ pub fn prepare(
         )));
     };
     Ok(Some(Lookup {
-        board: Ref::parse(&board),
+        board: Ref::board(&board)?,
         list,
     }))
 }
