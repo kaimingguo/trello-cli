@@ -11,6 +11,13 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+### Added
+
+- The `members` group: profiles, boards, cards, notifications (with `--all`),
+  board stars, saved searches, board backgrounds, custom emoji and stickers
+  (uploaded with `--file`), and notification channel settings. The member
+  ID may be `me` or a username, such as `trello members get me`.
+
 ### Changed
 
 - Errors for a misplaced Trello URL name path arguments as the usage line
