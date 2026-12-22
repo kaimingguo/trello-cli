@@ -170,14 +170,18 @@ print a warning on stderr when run.
 ### Arguments and flags
 
 - **Path IDs** are positional arguments: `trello cards get CARD_ID`.
-- **Trello URLs as IDs:** a card or board URL works wherever a card or
-  board ID does: path IDs such as `trello cards get https://trello.com/c/AbCd1234/...`,
-  `--board`, and the card and board ID flags, such as `--id-card`,
-  `--id-board`, and `search --id-boards` (each comma-separated item). The
-  CLI sends the URL's short link, which Trello accepts as an ID. A board
-  URL where a card is expected, or a Trello URL for anything else, exits 2;
-  the error names the argument (`<ID>`, `<CARD>`, or a flag such as
-  `--id-board`) without repeating the URL. Other URLs are left alone.
+- **Trello URLs as IDs:** a card, board, or member profile URL works
+  wherever that kind of ID does: path IDs such as
+  `trello cards get https://trello.com/c/AbCd1234/...` or
+  `trello members get https://trello.com/u/ada`, `--board`, and the card,
+  board, and member ID flags, such as `--id-card`, `--id-board`,
+  `--id-members`, and `search --id-boards` (each comma-separated item). The
+  CLI sends the card's or board's short link, or the member's username,
+  which Trello accepts as IDs. Member URLs must have the
+  `https://trello.com/u/<username>` form. A URL of the wrong kind, or a
+  Trello URL for anything else, exits 2; the error names the argument
+  (`<ID>`, `<CARD>`, or a flag such as `--id-board`) without repeating the
+  URL. Other URLs are left alone.
 - **Request parameters** are kebab-case flags named after Trello's
   parameters: `idList` becomes `--id-list`.
 - **Booleans** take explicit `true` or `false`. **Comma-separated**

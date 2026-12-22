@@ -1061,6 +1061,10 @@ fn trello_urls_work_as_ids_in_dry_runs() {
     for (args, path) in [
         (&["cards", "get", url][..], "/1/cards/AbCd1234"),
         (&["cards", "next", url], "/1/cards/AbCd1234"),
+        (
+            &["members", "get", "https://trello.com/u/ada/boards"],
+            "/1/members/ada",
+        ),
     ] {
         let output = proxy
             .trello(&sandbox)

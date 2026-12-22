@@ -17,6 +17,8 @@ rename **Unreleased** to the version and date, then start a new empty
   board stars, saved searches, board backgrounds, custom emoji and stickers
   (uploaded with `--file`), and notification channel settings. The member
   ID may be `me` or a username, such as `trello members get me`.
+- Member profile URLs, such as `https://trello.com/u/ada`, work as member
+  IDs in path arguments and in `--id-member` and `--id-members`.
 
 ### Changed
 

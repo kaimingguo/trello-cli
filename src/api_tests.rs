@@ -2056,6 +2056,36 @@ fn trello_urls_stand_for_card_and_board_ids() {
         let error = request(args).unwrap_err();
         assert_eq!(error.status(), ExitStatus::Usage, "{args:?}");
     }
+    // Member profile URLs stand for usernames.
+    let (_, member) = request(&["members", "get", "https://trello.com/u/ada/boards"]).unwrap();
+    assert_eq!(member.path(), "/1/members/ada");
+    let (_, removal) = request(&[
+        "boards",
+        "members",
+        "delete",
+        "https://trello.com/b/Zz9Yy8Xx",
+        "https://trello.com/u/ada",
+    ])
+    .unwrap();
+    assert_eq!(removal.path(), "/1/boards/Zz9Yy8Xx/members/ada");
+    let (_, card) = request(&[
+        "cards",
+        "create",
+        "--id-list",
+        "l1",
+        "--id-members",
+        "https://trello.com/u/ada,m2",
+    ])
+    .unwrap();
+    assert_eq!(
+        pairs(&card),
+        [pair("idList", "l1"), pair("idMembers", "ada,m2")]
+    );
+    let error = request(&["members", "get", "https://trello.com/c/AbCd1234"]).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "<ID> takes a member ID or URL, but the URL given is a card URL"
+    );
     // Path arguments are named as the usage line shows them.
     let error = request(&["lists", "get", "https://trello.com/b/Zz9Yy8Xx"]).unwrap_err();
     assert_eq!(error.to_string(), "<ID> takes an ID, not a Trello URL");

@@ -30,7 +30,7 @@ prints the current numbers.
 ### 0.3.0
 
 - [x] Enable the `members` group.
-- [ ] Accept member profile URLs as member IDs; see "Member URLs".
+- [x] Accept member profile URLs as member IDs.
 - [x] Reword Trello URL errors to name the argument clearly.
 
 ### Later releases
@@ -54,21 +54,5 @@ prints the current numbers.
 
 ## Specification
 
-### Member URLs
-
-Extend `src/links.rs` so a member profile URL stands for the username in
-it, as card and board URLs stand for their short links today.
-
-- `https://trello.com/u/<username>`, with an optional trailing path such
-  as `/boards`, names a member. The shorter `https://trello.com/<username>`
-  form is not accepted, since it cannot be told apart from other site
-  pages.
-- A member URL is accepted where the path segment before the ID is
-  `members`, such as `trello members get https://trello.com/u/ada`, and in
-  `idMember*` query parameters, such as `--id-member`.
-- A member URL where a card or board is expected, or the reverse, exits 2,
-  following the existing kind checks.
-- Usernames are lowercase letters, digits, and underscores; anything else
-  after `/u/` is not a member URL and exits 2.
-- Tests: parsing cases in `src/links_tests.rs`, a mapping case in
-  `src/api_tests.rs`, and a dry-run in `tests/cli.rs`.
+No planned feature is specified in detail yet. Add a section here before
+starting the next one.
