@@ -11,6 +11,11 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+### Changed
+
+- Errors for a misplaced Trello URL name path arguments as the usage line
+  does, such as `<ID> takes a board ID or URL`, instead of a bare `ID`.
+
 ## [0.2.0] - 2026-12-20
 
 Faster everyday card work: boards and lists by name, card moves between

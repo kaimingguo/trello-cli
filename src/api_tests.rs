@@ -1426,6 +1426,14 @@ fn trello_urls_stand_for_card_and_board_ids() {
         let error = request(args).unwrap_err();
         assert_eq!(error.status(), ExitStatus::Usage, "{args:?}");
     }
+    // Path arguments are named as the usage line shows them.
+    let error = request(&["lists", "get", "https://trello.com/b/Zz9Yy8Xx"]).unwrap_err();
+    assert_eq!(error.to_string(), "<ID> takes an ID, not a Trello URL");
+    let error = request(&["boards", "get", "https://trello.com/c/AbCd1234"]).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "<ID> takes a board ID or URL, but the URL given is a card URL"
+    );
 }
 
 #[test]

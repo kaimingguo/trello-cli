@@ -1077,7 +1077,21 @@ fn trello_urls_work_as_ids_in_dry_runs() {
         &["boards", "get", url, "--dry-run"],
         2,
     );
-    assert!(stderr.contains("is a card URL"), "{stderr}");
+    assert!(
+        stderr.contains("<ID> takes a board ID or URL, but the URL given is a card URL"),
+        "{stderr}"
+    );
+    let stderr = fails(
+        &mut sandbox.trello(),
+        &[
+            "cards",
+            "next",
+            "https://trello.com/b/Zz9Yy8Xx",
+            "--dry-run",
+        ],
+        2,
+    );
+    assert!(stderr.contains("<CARD> takes a card ID or URL"), "{stderr}");
     assert!(!proxy.connected());
 }
 

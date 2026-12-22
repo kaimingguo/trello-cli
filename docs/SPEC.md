@@ -31,8 +31,7 @@ prints the current numbers.
 
 - [ ] Enable the `members` group; see "The `members` group".
 - [ ] Accept member profile URLs as member IDs; see "Member URLs".
-- [ ] Reword Trello URL errors to name the argument clearly; see "URL
-      error wording".
+- [x] Reword Trello URL errors to name the argument clearly.
 
 ### Later releases
 
@@ -102,18 +101,3 @@ it, as card and board URLs stand for their short links today.
   after `/u/` is not a member URL and exits 2.
 - Tests: parsing cases in `src/links_tests.rs`, a mapping case in
   `src/api_tests.rs`, and a dry-run in `tests/cli.rs`.
-
-### URL error wording
-
-Errors for misplaced Trello URLs name the argument by its label. For path
-arguments the label is the bare placeholder name, so today's message reads
-`ID takes a board ID or URL, but the URL given is a card URL`.
-
-- Name path arguments by their value name in angle brackets, as clap's
-  usage line shows them: `<ID> takes a board ID or URL, but the URL given
-  is a card URL`.
-- Keep flag labels as they are (`--id-board takes …`), and keep `CARD` for
-  `cards next` and `cards previous` as `<CARD>`.
-- Keep the rule that errors never repeat the URL.
-- Update the expected messages in `src/links_tests.rs` and `tests/cli.rs`.
-  The exit code stays 2.
