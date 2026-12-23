@@ -95,7 +95,7 @@ jobs:
             cargo llvm-cov report --ignore-filename-regex '(_tests|test_server|fixtures)\.rs$' --summary-only
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           files: lcov.info
           use_oidc: true
