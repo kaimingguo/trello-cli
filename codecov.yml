@@ -9,11 +9,10 @@ coverage:
       default:
         target: auto
         threshold: 1%
-    # New and changed lines should be covered about as well as the rest.
+    # At least 80% of new and changed lines must be covered.
     patch:
       default:
         target: 80%
-        threshold: 5%
 
 comment:
   layout: "condensed_header, diff, files"

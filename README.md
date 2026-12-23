@@ -459,7 +459,7 @@ CI (`.github/workflows/ci.yml`) runs three jobs:
   [`cargo-llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov), uploaded
   to [Codecov](https://codecov.io/gh/kaimingguo/trello-cli). The job
   summary shows the per-file report. `codecov.yml` sets the status checks:
-  project coverage may drop by at most one point, and changed lines should
+  project coverage may drop by at most one point, and changed lines must
   be at least 80% covered.
 
 The same checks locally:
