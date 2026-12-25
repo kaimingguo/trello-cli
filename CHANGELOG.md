@@ -11,6 +11,34 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+Card actions and the `workspaces`, `notifications`, `custom-fields`,
+`tokens`, and `webhooks` groups.
+
+### Added
+
+- `cards archive` and `cards unarchive` archive a card and restore it.
+- `cards complete` moves a card to its board's done list and marks its due
+  date complete. The list is `--list`, then `TRELLO_DONE_LIST`, then an
+  open list named `Done` in any case; `--keep-due` only moves the card.
+- `cards delete` help points to `cards archive` as the reversible
+  alternative.
+- The `workspaces` group (26 commands), Trello's `/1/organizations`:
+  workspaces, their boards, members, memberships, exports, tags, logo, and
+  preferences.
+- The `notifications` group (11 commands): a notification and what it
+  refers to, its unread flag, and `notifications read-all`.
+- The `custom-fields` group (8 commands): board custom fields and their
+  dropdown options. A `list` field's options go in `--body` when it is
+  created; `custom-fields options create` adds one with `--value`,
+  `--color`, and `--pos`.
+- The `tokens` group (8 commands): a token, its member, and the webhooks
+  it created. Errors redact the token argument even when it is not the
+  profile's token.
+- The `webhooks` group (5 commands): create, read, update, and delete a
+  webhook, and read one of its fields.
+
 ### Changed
 
 - The crate is published on crates.io as `trello-wrapper`, installed with
@@ -113,7 +141,8 @@ Linux, and Windows.
   Windows x86-64, each with a SHA-256 checksum, plus a `Dockerfile` for a
   container image.
 
-[Unreleased]: https://github.com/kaimingguo/trello-cli/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/kaimingguo/trello-cli/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/kaimingguo/trello-cli/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kaimingguo/trello-cli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/kaimingguo/trello-cli/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kaimingguo/trello-cli/releases/tag/v0.1.0

@@ -1484,6 +1484,969 @@ fn member_notification_channel_settings_take_a_json_body() {
     );
 }
 
+/// Every custom field command, with the request Trello documents for it,
+/// written out independently of the inventory. Creating and updating a
+/// field send JSON bodies; the rest take no parameters.
+#[test]
+fn webhook_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (
+            &[
+                "webhooks",
+                "create",
+                "--callback-url",
+                "https://example.com/hook",
+                "--id-model",
+                "b1",
+                "--description",
+                "Board feed",
+                "--active",
+                "false",
+            ],
+            Post,
+            "/1/webhooks",
+            &[
+                ("active", "false"),
+                ("callbackURL", "https://example.com/hook"),
+                ("description", "Board feed"),
+                ("idModel", "b1"),
+            ],
+        ),
+        (&["webhooks", "get", "w1"], Get, "/1/webhooks/w1", &[]),
+        (
+            &[
+                "webhooks",
+                "update",
+                "w1",
+                "--callback-url",
+                "https://example.com/new",
+                "--id-model",
+                "c1",
+                "--description",
+                "Card feed",
+                "--active",
+                "true",
+            ],
+            Put,
+            "/1/webhooks/w1",
+            &[
+                ("active", "true"),
+                ("callbackURL", "https://example.com/new"),
+                ("description", "Card feed"),
+                ("idModel", "c1"),
+            ],
+        ),
+        (&["webhooks", "update", "w1"], Put, "/1/webhooks/w1", &[]),
+        (&["webhooks", "delete", "w1"], Delete, "/1/webhooks/w1", &[]),
+        (
+            &["webhooks", "field", "get", "w1", "callbackURL"],
+            Get,
+            "/1/webhooks/w1/callbackURL",
+            &[],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let mut sent = pairs(&request);
+        sent.sort();
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(sent, expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+
+    let webhooks: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("webhooks "))
+        .collect();
+    assert_eq!(covered, webhooks, "every webhook command has a case");
+
+    // A webhook needs a callback URL and a model; `--active` is a boolean.
+    for args in [
+        &["webhooks", "create", "--id-model", "b1"][..],
+        &[
+            "webhooks",
+            "create",
+            "--callback-url",
+            "https://example.com",
+        ],
+        &["webhooks", "update", "w1", "--active", "maybe"],
+        &["webhooks", "field", "get", "w1"],
+    ] {
+        assert!(parse(args).is_err(), "{args:?}");
+    }
+}
+
+#[test]
+fn token_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (&["tokens", "get", "t1"], Get, "/1/tokens/t1", &[]),
+        (
+            &[
+                "tokens",
+                "get",
+                "t1",
+                "--fields",
+                "dateCreated,permissions",
+                "--webhooks",
+                "true",
+            ],
+            Get,
+            "/1/tokens/t1",
+            &[("fields", "dateCreated,permissions"), ("webhooks", "true")],
+        ),
+        (&["tokens", "delete", "t1"], Delete, "/1/tokens/t1", &[]),
+        (
+            &["tokens", "member", "get", "t1", "--fields", "id,username"],
+            Get,
+            "/1/tokens/t1/member",
+            &[("fields", "id,username")],
+        ),
+        (
+            &["tokens", "webhooks", "list", "t1"],
+            Get,
+            "/1/tokens/t1/webhooks",
+            &[],
+        ),
+        (
+            &[
+                "tokens",
+                "webhooks",
+                "create",
+                "t1",
+                "--callback-url",
+                "https://example.com/hook",
+                "--id-model",
+                "b1",
+                "--description",
+                "Board feed",
+            ],
+            Post,
+            "/1/tokens/t1/webhooks",
+            &[
+                ("callbackURL", "https://example.com/hook"),
+                ("description", "Board feed"),
+                ("idModel", "b1"),
+            ],
+        ),
+        (
+            &["tokens", "webhooks", "get", "t1", "w1"],
+            Get,
+            "/1/tokens/t1/webhooks/w1",
+            &[],
+        ),
+        (
+            &[
+                "tokens",
+                "webhooks",
+                "update",
+                "t1",
+                "w1",
+                "--callback-url",
+                "https://example.com/new",
+                "--id-model",
+                "c1",
+                "--description",
+                "Card feed",
+            ],
+            Put,
+            "/1/tokens/t1/webhooks/w1",
+            &[
+                ("callbackURL", "https://example.com/new"),
+                ("description", "Card feed"),
+                ("idModel", "c1"),
+            ],
+        ),
+        (
+            &["tokens", "webhooks", "delete", "t1", "w1"],
+            Delete,
+            "/1/tokens/t1/webhooks/w1",
+            &[],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let mut sent = pairs(&request);
+        sent.sort();
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(sent, expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+        assert!(!request.path_secrets().is_empty(), "{args:?}");
+    }
+
+    let tokens: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("tokens "))
+        .collect();
+    assert_eq!(covered, tokens, "every token command has a case");
+
+    // A token webhook needs a callback URL and a model.
+    for args in [
+        &["tokens", "webhooks", "create", "t1", "--id-model", "b1"][..],
+        &[
+            "tokens",
+            "webhooks",
+            "create",
+            "t1",
+            "--callback-url",
+            "https://example.com",
+        ],
+    ] {
+        assert!(parse(args).is_err(), "{args:?}");
+    }
+    assert!(parse(&["tokens", "get", "t1", "--webhooks", "maybe"]).is_err());
+}
+
+#[test]
+fn custom_field_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let without_body: &[MappingCase] = &[
+        (
+            &["custom-fields", "get", "f1"],
+            Get,
+            "/1/customFields/f1",
+            &[],
+        ),
+        (
+            &["custom-fields", "delete", "f1"],
+            Delete,
+            "/1/customFields/f1",
+            &[],
+        ),
+        (
+            &["custom-fields", "options", "list", "f1"],
+            Get,
+            "/1/customFields/f1/options",
+            &[],
+        ),
+        (
+            &["custom-fields", "options", "get", "f1", "o1"],
+            Get,
+            "/1/customFields/f1/options/o1",
+            &[],
+        ),
+        (
+            &["custom-fields", "options", "delete", "f1", "o1"],
+            Delete,
+            "/1/customFields/f1/options/o1",
+            &[],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in without_body {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        assert_eq!(pairs(&request).len(), query.len(), "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+
+    let (route, create) = request(&[
+        "custom-fields",
+        "create",
+        "--id-model",
+        "b1",
+        "--model-type",
+        "board",
+        "--name",
+        "Priority",
+        "--type",
+        "checkbox",
+        "--pos",
+        "top",
+        "--display-card-front",
+        "true",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!((create.method(), create.path()), (Post, "/1/customFields"));
+    assert!(pairs(&create).is_empty());
+    assert_eq!(
+        body_json(&create),
+        json!({
+            "idModel": "b1",
+            "modelType": "board",
+            "name": "Priority",
+            "type": "checkbox",
+            "pos": "top",
+            "display_cardFront": true,
+        })
+    );
+
+    let (route, update) = request(&[
+        "custom-fields",
+        "update",
+        "f1",
+        "--name",
+        "Urgency",
+        "--pos",
+        "bottom",
+        "--display-card-front",
+        "false",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (update.method(), update.path()),
+        (Put, "/1/customFields/f1")
+    );
+    assert!(pairs(&update).is_empty());
+    assert_eq!(
+        body_json(&update),
+        json!({"name": "Urgency", "pos": "bottom", "display/cardFront": false})
+    );
+    // An update with no fields sends no body.
+    let (_, empty) = request(&["custom-fields", "update", "f1"]).unwrap();
+    assert!(empty.request_body().is_none());
+
+    // A dropdown option is a JSON body; the export omits it (see
+    // `inventory/overrides.toml`).
+    let (route, option) = request(&[
+        "custom-fields",
+        "options",
+        "create",
+        "f1",
+        "--value",
+        r#"{"text": "High"}"#,
+        "--color",
+        "red",
+        "--pos",
+        "bottom",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (option.method(), option.path()),
+        (Post, "/1/customFields/f1/options")
+    );
+    assert!(pairs(&option).is_empty());
+    assert_eq!(
+        body_json(&option),
+        json!({"value": {"text": "High"}, "color": "red", "pos": "bottom"})
+    );
+    // `--value` is required and must be JSON.
+    assert!(parse(&["custom-fields", "options", "create", "f1"]).is_err());
+    let invalid = ["custom-fields", "options", "create", "f1", "--value", "{"];
+    assert!(parse(&invalid).is_err() || request(&invalid).is_err());
+
+    let custom_fields: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("custom-fields "))
+        .collect();
+    assert_eq!(
+        covered, custom_fields,
+        "every custom field command has a case"
+    );
+
+    // A field needs a board, the model type, a name, a type, and a position.
+    let complete = [
+        ("--id-model", "b1"),
+        ("--model-type", "board"),
+        ("--name", "Priority"),
+        ("--type", "text"),
+        ("--pos", "top"),
+    ];
+    for skip in 0..complete.len() {
+        let mut args = vec!["custom-fields", "create"];
+        for (index, (flag, value)) in complete.iter().enumerate() {
+            if index != skip {
+                args.extend([*flag, *value]);
+            }
+        }
+        assert!(parse(&args).is_err(), "{args:?}");
+    }
+}
+
+#[test]
+fn list_custom_fields_take_their_options_in_a_raw_body() {
+    // Trello's export types `options` as a string, but a list field's
+    // options are an array; `--body` sends them as JSON.
+    let body = r#"{"idModel":"b1","modelType":"board","name":"Size","type":"list","pos":"bottom","options":[{"value":{"text":"S"}},{"value":{"text":"L"}}]}"#;
+    let (_, create) = request(&["custom-fields", "create", "--body", body]).unwrap();
+    assert_eq!(
+        (create.method(), create.path()),
+        (Method::Post, "/1/customFields")
+    );
+    assert_eq!(
+        body_json(&create)["options"],
+        json!([{"value": {"text": "S"}}, {"value": {"text": "L"}}])
+    );
+}
+
+/// Every notification command, with the request Trello documents for it,
+/// written out independently of the inventory.
+#[test]
+fn notification_commands_map_to_the_documented_requests() {
+    use Method::{Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (
+            &[
+                "notifications",
+                "get",
+                "n1",
+                "--board",
+                "true",
+                "--board-fields",
+                "name",
+                "--card",
+                "true",
+                "--card-fields",
+                "name,idList",
+                "--display",
+                "true",
+                "--entities",
+                "false",
+                "--fields",
+                "type,unread",
+                "--list",
+                "true",
+                "--member",
+                "true",
+                "--member-fields",
+                "fullName",
+                "--member-creator",
+                "true",
+                "--member-creator-fields",
+                "username",
+                "--organization",
+                "true",
+                "--organization-fields",
+                "displayName",
+            ],
+            Get,
+            "/1/notifications/n1",
+            &[
+                ("board", "true"),
+                ("board_fields", "name"),
+                ("card", "true"),
+                ("card_fields", "name,idList"),
+                ("display", "true"),
+                ("entities", "false"),
+                ("fields", "type,unread"),
+                ("list", "true"),
+                ("member", "true"),
+                ("member_fields", "fullName"),
+                ("memberCreator", "true"),
+                ("memberCreator_fields", "username"),
+                ("organization", "true"),
+                ("organization_fields", "displayName"),
+            ],
+        ),
+        (
+            &["notifications", "update", "n1", "--unread", "false"],
+            Put,
+            "/1/notifications/n1",
+            &[("unread", "false")],
+        ),
+        (
+            &["notifications", "field", "get", "n1", "unread"],
+            Get,
+            "/1/notifications/n1/unread",
+            &[],
+        ),
+        (
+            &["notifications", "board", "get", "n1", "--fields", "name"],
+            Get,
+            "/1/notifications/n1/board",
+            &[("fields", "name")],
+        ),
+        (
+            &["notifications", "card", "get", "n1", "--fields", "name,due"],
+            Get,
+            "/1/notifications/n1/card",
+            &[("fields", "name,due")],
+        ),
+        (
+            &["notifications", "list", "get", "n1", "--fields", "name"],
+            Get,
+            "/1/notifications/n1/list",
+            &[("fields", "name")],
+        ),
+        (
+            &[
+                "notifications",
+                "member",
+                "get",
+                "n1",
+                "--fields",
+                "username",
+            ],
+            Get,
+            "/1/notifications/n1/member",
+            &[("fields", "username")],
+        ),
+        (
+            &[
+                "notifications",
+                "member-creator",
+                "get",
+                "n1",
+                "--fields",
+                "fullName",
+            ],
+            Get,
+            "/1/notifications/n1/memberCreator",
+            &[("fields", "fullName")],
+        ),
+        (
+            &[
+                "notifications",
+                "organization",
+                "get",
+                "n1",
+                "--fields",
+                "name",
+            ],
+            Get,
+            "/1/notifications/n1/organization",
+            &[("fields", "name")],
+        ),
+        (
+            &[
+                "notifications",
+                "read-all",
+                "--read",
+                "true",
+                "--ids",
+                "n1,n2",
+            ],
+            Post,
+            "/1/notifications/all/read",
+            &[("read", "true"), ("ids", "n1,n2")],
+        ),
+        (
+            &["notifications", "unread", "update", "n1", "--value", "true"],
+            Put,
+            "/1/notifications/n1/unread",
+            &[("value", "true")],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(pairs(&request), expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+    let notifications: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("notifications "))
+        .collect();
+    assert_eq!(
+        covered, notifications,
+        "every notification command has a case"
+    );
+
+    // Marking all as read takes no ID; the others need one, and booleans
+    // are checked while parsing.
+    let (_, all) = request(&["notifications", "read-all"]).unwrap();
+    assert!(pairs(&all).is_empty());
+    for invalid in [
+        &["notifications", "get"][..],
+        &["notifications", "update", "n1", "--unread", "maybe"],
+        &["notifications", "read-all", "--read", "yes"],
+    ] {
+        assert!(parse(invalid).is_err(), "{invalid:?}");
+    }
+}
+
+/// Every workspace command, with the request Trello documents for it under
+/// `/1/organizations`, written out independently of the inventory.
+#[test]
+fn workspace_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (
+            &["workspaces", "actions", "list", "o1"],
+            Get,
+            "/1/organizations/o1/actions",
+            &[],
+        ),
+        (
+            &[
+                "workspaces",
+                "boards",
+                "list",
+                "o1",
+                "--filter",
+                "open",
+                "--fields",
+                "name,url",
+            ],
+            Get,
+            "/1/organizations/o1/boards",
+            &[("filter", "open"), ("fields", "name,url")],
+        ),
+        (
+            &[
+                "workspaces",
+                "create",
+                "--display-name",
+                "Acme Team",
+                "--desc",
+                "Planning",
+                "--name",
+                "acmeteam",
+                "--website",
+                "https://example.com",
+            ],
+            Post,
+            "/1/organizations",
+            &[
+                ("displayName", "Acme Team"),
+                ("desc", "Planning"),
+                ("name", "acmeteam"),
+                ("website", "https://example.com"),
+            ],
+        ),
+        (
+            &["workspaces", "delete", "o1"],
+            Delete,
+            "/1/organizations/o1",
+            &[],
+        ),
+        (
+            &[
+                "workspaces",
+                "exports",
+                "create",
+                "o1",
+                "--attachments",
+                "true",
+            ],
+            Post,
+            "/1/organizations/o1/exports",
+            &[("attachments", "true")],
+        ),
+        (
+            &["workspaces", "exports", "list", "o1"],
+            Get,
+            "/1/organizations/o1/exports",
+            &[],
+        ),
+        (
+            &["workspaces", "field", "get", "o1", "displayName"],
+            Get,
+            "/1/organizations/o1/displayName",
+            &[],
+        ),
+        (
+            &["workspaces", "get", "o1"],
+            Get,
+            "/1/organizations/o1",
+            &[],
+        ),
+        (
+            &["workspaces", "logo", "delete", "o1"],
+            Delete,
+            "/1/organizations/o1/logo",
+            &[],
+        ),
+        (
+            &[
+                "workspaces",
+                "members",
+                "deactivated",
+                "update",
+                "o1",
+                "m1",
+                "--value",
+                "true",
+            ],
+            Put,
+            "/1/organizations/o1/members/m1/deactivated",
+            &[("value", "true")],
+        ),
+        (
+            &["workspaces", "members", "delete", "o1", "m1"],
+            Delete,
+            "/1/organizations/o1/members/m1",
+            &[],
+        ),
+        (
+            &["workspaces", "members", "delete-all", "o1", "m1"],
+            Delete,
+            "/1/organizations/o1/members/m1/all",
+            &[],
+        ),
+        (
+            &[
+                "workspaces",
+                "members",
+                "invite",
+                "o1",
+                "--email",
+                "ada@example.com",
+                "--full-name",
+                "Ada Lovelace",
+                "--type",
+                "normal",
+            ],
+            Put,
+            "/1/organizations/o1/members",
+            &[
+                ("email", "ada@example.com"),
+                ("fullName", "Ada Lovelace"),
+                ("type", "normal"),
+            ],
+        ),
+        (
+            &["workspaces", "members", "list", "o1"],
+            Get,
+            "/1/organizations/o1/members",
+            &[],
+        ),
+        (
+            &[
+                "workspaces",
+                "members",
+                "update",
+                "o1",
+                "m1",
+                "--type",
+                "admin",
+            ],
+            Put,
+            "/1/organizations/o1/members/m1",
+            &[("type", "admin")],
+        ),
+        (
+            &[
+                "workspaces",
+                "memberships",
+                "get",
+                "o1",
+                "ms1",
+                "--member",
+                "true",
+            ],
+            Get,
+            "/1/organizations/o1/memberships/ms1",
+            &[("member", "true")],
+        ),
+        (
+            &[
+                "workspaces",
+                "memberships",
+                "list",
+                "o1",
+                "--filter",
+                "admin",
+                "--member",
+                "false",
+            ],
+            Get,
+            "/1/organizations/o1/memberships",
+            &[("filter", "admin"), ("member", "false")],
+        ),
+        (
+            &["workspaces", "new-billable-guests", "get", "o1", "b1"],
+            Get,
+            "/1/organizations/o1/newBillableGuests/b1",
+            &[],
+        ),
+        (
+            &["workspaces", "plugin-data", "list", "o1"],
+            Get,
+            "/1/organizations/o1/pluginData",
+            &[],
+        ),
+        (
+            &["workspaces", "prefs", "associated-domain", "delete", "o1"],
+            Delete,
+            "/1/organizations/o1/prefs/associatedDomain",
+            &[],
+        ),
+        (
+            &["workspaces", "prefs", "org-invite-restrict", "delete", "o1"],
+            Delete,
+            "/1/organizations/o1/prefs/orgInviteRestrict",
+            &[],
+        ),
+        (
+            &["workspaces", "tags", "delete", "o1", "t1"],
+            Delete,
+            "/1/organizations/o1/tags/t1",
+            &[],
+        ),
+        (
+            &["workspaces", "tags", "list", "o1"],
+            Get,
+            "/1/organizations/o1/tags",
+            &[],
+        ),
+        (
+            &[
+                "workspaces",
+                "update",
+                "o1",
+                "--name",
+                "acme",
+                "--display-name",
+                "Acme",
+                "--desc",
+                "Planning",
+                "--website",
+                "https://example.com",
+                "--prefs-associated-domain",
+                "example.com",
+                "--prefs-external-members-disabled",
+                "true",
+                "--prefs-google-apps-version",
+                "2",
+                "--prefs-board-visibility-restrict-org",
+                "admin",
+                "--prefs-board-visibility-restrict-private",
+                "none",
+                "--prefs-board-visibility-restrict-public",
+                "org",
+                "--prefs-org-invite-restrict",
+                "*@example.com",
+                "--prefs-permission-level",
+                "private",
+            ],
+            Put,
+            "/1/organizations/o1",
+            &[
+                ("name", "acme"),
+                ("displayName", "Acme"),
+                ("desc", "Planning"),
+                ("website", "https://example.com"),
+                ("prefs/associatedDomain", "example.com"),
+                ("prefs/externalMembersDisabled", "true"),
+                ("prefs/googleAppsVersion", "2"),
+                ("prefs/boardVisibilityRestrict/org", "admin"),
+                ("prefs/boardVisibilityRestrict/private", "none"),
+                ("prefs/boardVisibilityRestrict/public", "org"),
+                ("prefs/orgInviteRestrict", "*@example.com"),
+                ("prefs/permissionLevel", "private"),
+            ],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(pairs(&request), expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+    // The logo is an upload; see `workspace_logo_uploads_as_multipart`.
+    covered.insert("workspaces logo create");
+
+    // A tag is created with a JSON body; the export omits it (see
+    // `inventory/overrides.toml`).
+    let (route, tag) =
+        request(&["workspaces", "tags", "create", "o1", "--name", "Clients"]).unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (tag.method(), tag.path()),
+        (Post, "/1/organizations/o1/tags")
+    );
+    assert!(pairs(&tag).is_empty());
+    assert_eq!(body_json(&tag), json!({"name": "Clients"}));
+    assert!(parse(&["workspaces", "tags", "create", "o1"]).is_err());
+    let workspaces: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("workspaces "))
+        .collect();
+    assert_eq!(covered, workspaces, "every workspace command has a case");
+
+    // Required parameters, documented as such.
+    for missing in [
+        &["workspaces", "create", "--name", "acme"][..],
+        &[
+            "workspaces",
+            "members",
+            "invite",
+            "o1",
+            "--email",
+            "a@example.com",
+        ],
+        &[
+            "workspaces",
+            "members",
+            "invite",
+            "o1",
+            "--full-name",
+            "Ada",
+        ],
+        &["workspaces", "members", "update", "o1", "m1"],
+        &["workspaces", "members", "deactivated", "update", "o1", "m1"],
+    ] {
+        assert!(parse(missing).is_err(), "{missing:?}");
+    }
+    // Booleans are checked while parsing. Listed values, such as
+    // `admin` and `normal`, are shown in help but not enforced.
+    assert!(
+        parse(&[
+            "workspaces",
+            "members",
+            "deactivated",
+            "update",
+            "o1",
+            "m1",
+            "--value",
+            "yes",
+        ])
+        .is_err()
+    );
+}
+
+#[test]
+fn workspace_logo_uploads_as_multipart() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = upload_file(&dir, "logo.png");
+    let args = ["workspaces", "logo", "create", "o1"];
+    let mut with_file = args.to_vec();
+    with_file.extend(["--file", file.as_str()]);
+    let (route, upload) = request(&with_file).unwrap();
+    assert_eq!(route.command, "workspaces logo create");
+    assert_eq!(
+        (upload.method(), upload.path()),
+        (Method::Post, "/1/organizations/o1/logo")
+    );
+    assert!(pairs(&upload).is_empty());
+    let body = upload.request_body().unwrap();
+    assert!(
+        body.content_type
+            .starts_with("multipart/form-data; boundary=")
+    );
+    let text = String::from_utf8_lossy(&body.bytes);
+    assert!(
+        text.contains("name=\"file\"; filename=\"logo.png\""),
+        "{text}"
+    );
+    assert!(upload.is_transfer());
+}
+
 /// Every label command, with the request Trello documents for it, written
 /// out independently of the inventory.
 #[test]

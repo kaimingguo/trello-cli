@@ -9,7 +9,7 @@ use predicates::prelude::*;
 use serde_json::{Value, json};
 use trello_wrapper::config::{Platform, default_path};
 
-const ENV_VARS: [&str; 8] = [
+const ENV_VARS: [&str; 9] = [
     "TRELLO_PROFILE",
     "TRELLO_OUTPUT",
     "TRELLO_API_KEY",
@@ -18,6 +18,7 @@ const ENV_VARS: [&str; 8] = [
     "TRELLO_CA_BUNDLE",
     "TRELLO_DEFAULT_BOARD",
     "TRELLO_DEFAULT_LIST",
+    "TRELLO_DONE_LIST",
 ];
 
 /// A temporary home directory and the config path the binary will use inside it.
@@ -1054,6 +1055,148 @@ fn card_move_dry_run_sends_nothing() {
 }
 
 #[test]
+fn card_actions_have_help_and_check_arguments_first() {
+    let sandbox = Sandbox::new();
+    let output = sandbox.trello().args(["cards", "--help"]).output().unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    for word in ["archive", "unarchive", "complete"] {
+        assert!(help.contains(word), "{word}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["cards", "complete", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for text in [
+        "<CARD>",
+        "--list <NAME|ID>",
+        "--keep-due",
+        "TRELLO_DONE_LIST",
+    ] {
+        assert!(help.contains(text), "{text}: {help}");
+    }
+
+    fails(&mut sandbox.trello(), &["cards", "archive"], 2);
+    fails(&mut sandbox.trello(), &["cards", "unarchive", ".."], 2);
+    let stderr = fails(
+        &mut sandbox.trello(),
+        &["cards", "complete", "c1", "--list", ""],
+        2,
+    );
+    assert!(stderr.contains("--list is empty"), "{stderr}");
+    for action in ["archive", "unarchive", "complete"] {
+        let stderr = fails(&mut sandbox.trello(), &["cards", action, "c1"], 3);
+        assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    }
+}
+
+#[test]
+fn card_action_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let id = "0123456789abcdef01234567";
+    let url = "https://trello.com/c/AbCd1234/42-write-report";
+    for (args, done_list, path, params, lookups) in [
+        (
+            &["cards", "archive", "c1"][..],
+            None,
+            "/1/cards/c1",
+            json!([{"name": "closed", "value": "true"}]),
+            false,
+        ),
+        (
+            &["cards", "unarchive", url],
+            None,
+            "/1/cards/AbCd1234",
+            json!([{"name": "closed", "value": "false"}]),
+            false,
+        ),
+        (
+            &["cards", "complete", "c1"],
+            None,
+            "/1/cards/c1",
+            json!([
+                {"name": "idList", "value": "LIST_ID"},
+                {"name": "dueComplete", "value": "true"},
+            ]),
+            true,
+        ),
+        (
+            &["cards", "complete", "c1", "--keep-due"],
+            Some(id),
+            "/1/cards/c1",
+            json!([{"name": "idList", "value": id}]),
+            false,
+        ),
+    ] {
+        let mut command = proxy.trello(&sandbox);
+        if let Some(list) = done_list {
+            command.env("TRELLO_DONE_LIST", list);
+        }
+        let output = command
+            .args(args)
+            .args(["--dry-run", "-o", "json"])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(plan["command"], format!("cards {}", args[1]), "{args:?}");
+        assert_eq!(plan["method"], "PUT", "{args:?}");
+        assert_eq!(plan["path"], path, "{args:?}");
+        assert_eq!(plan["params"], params, "{args:?}");
+        let steps = plan["steps"].to_string();
+        assert_eq!(
+            steps.contains("/lists?filter=open"),
+            lookups,
+            "{args:?}: {steps}"
+        );
+    }
+    let output = proxy
+        .trello(&sandbox)
+        .env("TRELLO_API_KEY", "key-secret-1")
+        .env("TRELLO_API_TOKEN", "token-secret-1")
+        .args([
+            "cards",
+            "complete",
+            "token-secret-1",
+            "--list",
+            "key-secret-1",
+        ])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("secret-1"), "{stdout}");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn card_actions_report_network_failure_without_secrets() {
+    for (args, method) in [
+        (&["cards", "archive", "c1"][..], "PUT"),
+        (&["cards", "complete", "c1"], "GET"),
+    ] {
+        let output = offline_with_credentials(&Sandbox::new())
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(5), "{args:?}: {output:?}");
+        assert!(output.stdout.is_empty());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains(method), "{args:?}: {stderr}");
+        assert!(
+            !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+            "{stderr}"
+        );
+    }
+}
+
+#[test]
 fn trello_urls_work_as_ids_in_dry_runs() {
     let sandbox = Sandbox::new();
     let proxy = WatchedProxy::new();
@@ -1203,6 +1346,503 @@ fn live_upload_reports_network_failure_without_secrets() {
         "{stderr}"
     );
     assert_eq!(fs::read(&file).unwrap(), b"notes");
+}
+
+#[test]
+fn webhooks_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["webhooks", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for operation in ["create", "get", "update", "delete", "field"] {
+        assert!(help.contains(operation), "{operation}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["webhooks", "create", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    for text in [
+        "--callback-url",
+        "--id-model",
+        "--active",
+        "Request: POST /1/webhooks",
+    ] {
+        assert!(help.contains(text), "{text}: {help}");
+    }
+    fails(&mut sandbox.trello(), &["webhooks"], 2);
+}
+
+#[test]
+fn webhooks_need_credentials_and_valid_arguments() {
+    let stderr = fails(&mut Sandbox::new().trello(), &["webhooks", "get", "w1"], 3);
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    let sandbox = Sandbox::new();
+    for args in [
+        &["webhooks", "get"][..],
+        &["webhooks", "create", "--id-model", "b1"],
+        &["webhooks", "update", "w1", "--active", "maybe"],
+        &["webhooks", "field", "get", "w1"],
+    ] {
+        fails(&mut sandbox.trello(), args, 2);
+    }
+}
+
+#[test]
+fn webhook_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args([
+            "webhooks",
+            "create",
+            "--callback-url",
+            "https://example.com/hook",
+        ])
+        .args(["--id-model", "b1", "--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "webhooks create");
+    assert_eq!(plan["method"], "POST");
+    assert_eq!(plan["path"], "/1/webhooks");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn webhooks_report_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["webhooks", "delete", "w1"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("DELETE"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn tokens_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["tokens", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for operation in ["get", "delete", "member", "webhooks"] {
+        assert!(help.contains(operation), "{operation}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["tokens", "webhooks", "create", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    for text in [
+        "--callback-url",
+        "--id-model",
+        "Request: POST /1/tokens/{token}/webhooks",
+    ] {
+        assert!(help.contains(text), "{text}: {help}");
+    }
+    fails(&mut sandbox.trello(), &["tokens"], 2);
+}
+
+#[test]
+fn tokens_need_credentials_and_valid_arguments() {
+    let stderr = fails(&mut Sandbox::new().trello(), &["tokens", "get", "t1"], 3);
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    let sandbox = Sandbox::new();
+    for args in [
+        &["tokens", "get"][..],
+        &["tokens", "get", "t1", "--webhooks", "maybe"],
+        &["tokens", "webhooks", "get", "t1"],
+        &["tokens", "webhooks", "create", "t1", "--id-model", "b1"],
+    ] {
+        fails(&mut sandbox.trello(), args, 2);
+    }
+}
+
+#[test]
+fn token_dry_runs_send_nothing_and_hide_the_token() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["tokens", "webhooks", "create", "inspected-token-0123456789"])
+        .args([
+            "--callback-url",
+            "https://example.com/hook",
+            "--id-model",
+            "b1",
+        ])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(!stdout.contains("inspected-token-0123456789"), "{stdout}");
+    let plan: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(plan["command"], "tokens webhooks create");
+    assert_eq!(plan["method"], "POST");
+    assert_eq!(plan["path"], "/1/tokens/<redacted>/webhooks");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn tokens_report_network_failure_without_secrets() {
+    // The token argument need not be the configured one; it is hidden too.
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["tokens", "delete", "inspected-token-0123456789"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("DELETE"), "{stderr}");
+    for secret in [
+        "key-secret-1",
+        "token-secret-1",
+        "inspected-token-0123456789",
+    ] {
+        assert!(!stderr.contains(secret), "{secret}: {stderr}");
+    }
+}
+
+#[test]
+fn custom_fields_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["custom-fields", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for operation in ["create", "get", "update", "delete", "options"] {
+        assert!(help.contains(operation), "{operation}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["custom-fields", "create", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    for text in [
+        "--id-model",
+        "--type",
+        "--body",
+        "Request: POST /1/customFields",
+    ] {
+        assert!(help.contains(text), "{text}: {help}");
+    }
+    fails(&mut sandbox.trello(), &["custom-fields"], 2);
+}
+
+#[test]
+fn custom_fields_need_credentials_and_valid_arguments() {
+    let stderr = fails(
+        &mut Sandbox::new().trello(),
+        &["custom-fields", "get", "f1"],
+        3,
+    );
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    let sandbox = Sandbox::new();
+    for args in [
+        &["custom-fields", "get"][..],
+        &["custom-fields", "create", "--name", "Priority"],
+        &[
+            "custom-fields",
+            "update",
+            "f1",
+            "--display-card-front",
+            "maybe",
+        ],
+        &["custom-fields", "create", "--body", "{"],
+        &["custom-fields", "options", "get", "f1"],
+    ] {
+        fails(&mut sandbox.trello(), args, 2);
+    }
+}
+
+#[test]
+fn custom_field_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["custom-fields", "create", "--id-model", "b1"])
+        .args(["--model-type", "board", "--name", "Priority"])
+        .args(["--type", "checkbox", "--pos", "top"])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "custom-fields create");
+    assert_eq!(plan["method"], "POST");
+    assert_eq!(plan["path"], "/1/customFields");
+    assert_eq!(plan["body"]["mode"], "json");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn custom_fields_report_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["custom-fields", "options", "delete", "f1", "o1"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("DELETE"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn notifications_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["notifications", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for operation in [
+        "get",
+        "update",
+        "read-all",
+        "unread",
+        "board",
+        "card",
+        "member-creator",
+    ] {
+        assert!(help.contains(operation), "{operation}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["notifications", "read-all", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        help.contains("Request: POST /1/notifications/all/read"),
+        "{help}"
+    );
+    fails(&mut sandbox.trello(), &["notifications"], 2);
+}
+
+#[test]
+fn notifications_need_credentials_and_valid_arguments() {
+    let stderr = fails(
+        &mut Sandbox::new().trello(),
+        &["notifications", "get", "n1"],
+        3,
+    );
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    let sandbox = Sandbox::new();
+    for args in [
+        &["notifications", "get"][..],
+        &["notifications", "update", "n1", "--unread", "maybe"],
+        &["notifications", "read-all", "--read", "yes"],
+        &["notifications", "field", "get", "n1"],
+    ] {
+        fails(&mut sandbox.trello(), args, 2);
+    }
+}
+
+#[test]
+fn notification_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["notifications", "read-all", "--ids", "n1,n2"])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "notifications read-all");
+    assert_eq!(plan["method"], "POST");
+    assert_eq!(plan["path"], "/1/notifications/all/read");
+    assert_eq!(plan["params"], json!([{"name": "ids", "value": "n1,n2"}]));
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn notifications_report_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["notifications", "update", "n1", "--unread", "false"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("PUT"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn workspaces_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["workspaces", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for operation in [
+        "create",
+        "get",
+        "update",
+        "delete",
+        "boards",
+        "members",
+        "memberships",
+        "exports",
+        "tags",
+        "logo",
+        "prefs",
+    ] {
+        assert!(help.contains(operation), "{operation}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["workspaces", "members", "invite", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(help.contains("--email"), "{help}");
+    assert!(
+        help.contains("Request: PUT /1/organizations/{id}/members"),
+        "{help}"
+    );
+    fails(&mut sandbox.trello(), &["workspaces"], 2);
+}
+
+#[test]
+fn workspaces_need_credentials_and_valid_arguments() {
+    let stderr = fails(
+        &mut Sandbox::new().trello(),
+        &["workspaces", "get", "o1"],
+        3,
+    );
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    let sandbox = Sandbox::new();
+    for args in [
+        &["workspaces", "get"][..],
+        &["workspaces", "create", "--name", "acme"],
+        &[
+            "workspaces",
+            "members",
+            "invite",
+            "o1",
+            "--email",
+            "a@example.com",
+        ],
+        &["workspaces", "members", "update", "o1", "m1"],
+        &[
+            "workspaces",
+            "exports",
+            "create",
+            "o1",
+            "--attachments",
+            "maybe",
+        ],
+        &[
+            "workspaces",
+            "update",
+            "o1",
+            "--prefs-google-apps-version",
+            "two",
+        ],
+    ] {
+        fails(&mut sandbox.trello(), args, 2);
+    }
+}
+
+#[test]
+fn workspace_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let file = sandbox.home().join("logo.png");
+    fs::write(&file, b"png bytes").unwrap();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["workspaces", "create", "--display-name", "Acme Team"])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "workspaces create");
+    assert_eq!(plan["method"], "POST");
+    assert_eq!(plan["path"], "/1/organizations");
+    assert_eq!(
+        plan["params"],
+        json!([{"name": "displayName", "value": "Acme Team"}])
+    );
+
+    let output = proxy
+        .trello(&sandbox)
+        .args(["workspaces", "logo", "create", "o1", "--file"])
+        .arg(&file)
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["path"], "/1/organizations/o1/logo");
+    assert_eq!(plan["body"]["mode"], "multipart");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn workspaces_report_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["workspaces", "members", "delete", "o1", "m1"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("DELETE"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
 }
 
 #[test]

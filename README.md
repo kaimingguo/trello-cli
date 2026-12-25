@@ -24,7 +24,7 @@ Trello URL, `search --all`, and inputs checked before any request.
 
 ## Status
 
-The client is in development toward v1. 175 of the 262 commands in the
+The client is in development toward v1. 233 of the 262 commands in the
 inventory run today:
 
 | Group | Commands |
@@ -32,25 +32,31 @@ inventory run today:
 | `members` | 45 |
 | `boards` | 42 |
 | `cards` | 42 |
+| `workspaces` | 26 |
 | `actions` | 16 |
 | `checklists` | 12 |
 | `lists` | 11 |
+| `notifications` | 11 |
+| `custom-fields` | 8 |
+| `tokens` | 8 |
 | `labels` | 5 |
+| `webhooks` | 5 |
 | `search` | 2 |
 
-`cards next` and `cards previous` come on top of the inventory. The `auth`,
+`cards next`, `cards previous`, `cards archive`, `cards unarchive`, and
+`cards complete` come on top of the inventory. The `auth`,
 `profile`, and `skill` utilities are complete. The remaining groups, which
-are `workspaces`, `enterprises`, `notifications`,
-`custom-fields`, `tokens`, `plugins`, `webhooks`, `applications`,
-`batch`, and `emoji`, are mapped but not yet runnable.
+are `enterprises`, `plugins`, `applications`, `batch`, and `emoji`, are
+mapped but not yet runnable.
 `cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap
 
-v0.3 added the `members` group and member profile URLs as IDs;
-[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v0.4: the
-`workspaces`, `notifications`, `custom-fields`, `tokens`, and `webhooks`
-groups.
+v0.4 added card actions and the `workspaces`, `notifications`,
+`custom-fields`, `tokens`, and `webhooks` groups;
+[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v0.5: the
+`enterprises`, `plugins`, `applications`, `batch`, and `emoji` groups, for
+all 262 inventory commands.
 [docs/SPEC.md](docs/SPEC.md) holds the version plan, the to-do list, and the
 specification of planned features.
 
@@ -70,9 +76,9 @@ Each archive has a `.sha256` checksum next to it. Extract the `trello`
 binary (`trello.exe` on Windows) and put it on your `PATH`:
 
 ```sh
-shasum -a 256 -c trello-v0.3.0-macos-arm64.tar.gz.sha256
-tar -xzf trello-v0.3.0-macos-arm64.tar.gz
-sudo install trello-v0.3.0-macos-arm64/trello /usr/local/bin/
+shasum -a 256 -c trello-v0.4.0-macos-arm64.tar.gz.sha256
+tar -xzf trello-v0.4.0-macos-arm64.tar.gz
+sudo install trello-v0.4.0-macos-arm64/trello /usr/local/bin/
 ```
 
 The macOS binary is not notarized. If a browser download is blocked, clear
@@ -247,12 +253,20 @@ trello cards create --board "GTD" --list "Waiting" --name "Call back"
 - **Dry-run:** names cannot be looked up offline, so the plan shows the
   lookups a live run would make, and `LIST_ID` stands in for the list's ID.
 
-### Moving cards between lists
+### Card actions
 
 ```sh
 trello cards next CARD_ID       # move to the list on the right
 trello cards previous CARD_ID   # move to the list on the left
+trello cards archive CARD_ID    # archive; reversible
+trello cards unarchive CARD_ID  # restore from the archive
+trello cards complete CARD_ID   # move to the done list, mark the due date complete
 ```
+
+`CARD_ID` is a card ID, short link, or card URL. `cards delete` removes a
+card for good; `cards archive` is the reversible alternative.
+
+#### `cards next` and `cards previous`
 
 - Lists are taken in board order, left to right, skipping closed lists.
 - If the card is already in the rightmost list (or leftmost, for
@@ -264,6 +278,43 @@ trello cards previous CARD_ID   # move to the list on the left
 - A dry-run shows the reads and the update, with `LIST_ID` in place of the
   list a live run would pick.
 
+#### `cards archive` and `cards unarchive`
+
+- Each sends one request: `PUT /1/cards/{id}?closed=true`, or
+  `closed=false` to restore. The result is Trello's response.
+- Archiving an archived card, or restoring an open one, is not an error.
+
+#### `cards complete`
+
+```sh
+trello cards complete CARD_ID                     # the list named Done
+trello cards complete CARD_ID --list "Shipped"    # another list, by name or ID
+trello cards complete CARD_ID --keep-due          # move only
+```
+
+- Moves the card to its board's done list and sets `dueComplete=true` in
+  one update: `PUT /1/cards/{id}?idList=...&dueComplete=true`.
+  `--keep-due` leaves the due date as it is and only moves the card.
+- A card already in the done list is still updated. This is not an error.
+- **The done list,** first match wins:
+  1. `--list <NAME|ID>`.
+  2. `TRELLO_DONE_LIST`, a list name or ID.
+  3. An open list named `Done`, in any case.
+- A 24-digit hexadecimal value is a list ID and is used as it is, without
+  reading the board.
+- Names from `--list` and `TRELLO_DONE_LIST` match exactly, including case.
+  Only the built-in `Done` ignores case.
+- Only open lists on the card's own board are considered.
+- **No match:** exit 4 before any change. The note lists the board's open
+  lists and suggests `--list` or `TRELLO_DONE_LIST`.
+- **Several matches,** such as `Done` and `DONE`: exit 2 before any change,
+  listing their IDs.
+- **Requests:** `GET /1/cards/{id}?fields=idBoard`, then
+  `GET /1/boards/{id}/lists?filter=open&fields=name,pos`, then the update.
+  A list ID skips the two reads.
+- A dry-run shows the reads and the update, with `LIST_ID` in place of the
+  list a live run would pick. An empty `--list` exits 2 before any request.
+
 ### Request bodies
 
 Routes with a JSON body accept body-field flags, or the whole body as one of:
@@ -274,6 +325,23 @@ Routes with a JSON body accept body-field flags, or the whole body as one of:
   documents.
 
 Body-field flags cannot be combined with `--body` or `--body-file`.
+
+A body-field flag sends its value as a JSON string, number, or boolean.
+For a field that takes an array or object, send the whole body instead.
+For example, a `list` custom field's options:
+
+```sh
+trello custom-fields create --body '{"idModel": "BOARD_ID",
+  "modelType": "board", "name": "Size", "type": "list", "pos": "bottom",
+  "options": [{"value": {"text": "S"}}, {"value": {"text": "L"}}]}'
+```
+
+A flag whose type is JSON, such as the `--value` of
+`custom-fields options create`, takes an array or object directly:
+
+```sh
+trello custom-fields options create FIELD_ID --value '{"text": "M"}' --pos bottom
+```
 
 ### Uploads
 
@@ -344,6 +412,11 @@ Tokens are validated before they are saved. Prefer `--token-stdin` or
 environment variables to a positional token, which can appear in shell
 history and process listings.
 
+The `tokens` commands take the token to inspect as their first argument,
+for example `trello tokens get "$TRELLO_TOKEN" --webhooks true`. Error
+messages and dry-run plans redact that argument even when it is not the
+profile's token, but the same caution about shell history applies.
+
 The config file is at:
 
 | Platform | Path |
@@ -366,6 +439,7 @@ then the profile, then built-in defaults.
 | `TRELLO_CA_BUNDLE` | A PEM file of extra trusted root certificates. |
 | `TRELLO_DEFAULT_BOARD` | The board for `cards create` without `--board`. |
 | `TRELLO_DEFAULT_LIST` | The list for `cards create` without `--list`. |
+| `TRELLO_DONE_LIST` | The list for `cards complete` without `--list`. |
 | `HTTPS_PROXY`, `NO_PROXY` | Proxy settings. |
 
 With both `TRELLO_API_KEY` and `TRELLO_API_TOKEN` set, the CLI never touches
@@ -539,8 +613,9 @@ and the crate's settings on crates.io trust this repository's
 
 Commands are generated from `inventory/routes.json`, which is derived from a
 pinned copy of Atlassian's OpenAPI export in `inventory/openapi/`.
-Reviewed adjustments, such as renamed commands, flag aliases, and
-pagination rules, live in `inventory/overrides.toml`.
+Reviewed adjustments, such as renamed commands, flag aliases, pagination
+rules, and request bodies the export omits, live in
+`inventory/overrides.toml`.
 
 | Command | Purpose |
 | --- | --- |
@@ -561,6 +636,7 @@ inventory.
 | `src/api.rs` | Commands and requests built from the inventory. |
 | `src/names.rs` | Boards and lists by name for `cards create`. |
 | `src/moves.rs` | `cards next` and `cards previous`. |
+| `src/card_actions.rs` | `cards archive`, `cards unarchive`, and `cards complete`. |
 | `src/links.rs` | Trello card and board URLs as IDs. |
 | `src/http/` | HTTP client: transport, retries, redirects, redaction. |
 | `src/commands/` | `auth` and `profile` commands. |
