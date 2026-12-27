@@ -18,6 +18,28 @@ pub const ROUTES_JSON: &str = include_str!("../inventory/routes.json");
 /// branches add their commands here as they land; the coverage report
 /// distinguishes these from routes that are only mapped.
 pub const IMPLEMENTED: &[&str] = &[
+    // feat/enterprises-commands.
+    "enterprises admins delete",
+    "enterprises admins list",
+    "enterprises admins update",
+    "enterprises auditlog list",
+    "enterprises claimable-organizations get",
+    "enterprises get",
+    "enterprises join-requests decline",
+    "enterprises members deactivated update",
+    "enterprises members get",
+    "enterprises members licensed update",
+    "enterprises members list",
+    "enterprises organizations bulk-accept",
+    "enterprises organizations delete",
+    "enterprises organizations list",
+    "enterprises organizations transfer",
+    "enterprises pending-organizations list",
+    "enterprises signup-url get",
+    "enterprises tokens create",
+    "enterprises transferrable bulk get",
+    "enterprises transferrable organization get",
+    "enterprises users list",
     // feat/webhooks-commands.
     "webhooks create",
     "webhooks delete",

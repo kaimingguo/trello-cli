@@ -11,6 +11,12 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+### Added
+
+- The `enterprises` group (21 commands): an enterprise, its admins, audit
+  log, members and licenses, organizations and join requests, signup URL,
+  and tokens. `enterprises organizations list --all` walks every page.
+
 ## [0.4.0] - 2026-12-25
 
 Card actions and the `workspaces`, `notifications`, `custom-fields`,

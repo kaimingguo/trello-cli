@@ -22,7 +22,7 @@ The version plan is a proposal; reorder it as priorities change.
 | 0.5.0 | Full coverage | `enterprises` (21), `plugins` (5), `applications` (1), `batch` (1), and `emoji` (1): all 262 inventory commands. |
 | 1.0.0 | Stable contract | No new behavior. Freeze the exit codes, output shapes, flag names, and configuration format, and commit to semantic versioning for them. |
 
-Coverage today: 233 of 262 commands. `cargo xtask inventory coverage`
+Coverage today: 254 of 262 commands. `cargo xtask inventory coverage`
 prints the current numbers.
 
 ## To-do
@@ -44,10 +44,16 @@ prints the current numbers.
 - [x] Enable the `tokens` group.
 - [x] Enable the `webhooks` group.
 
+### 0.5.0
+
+- [x] Enable the `enterprises` group.
+- [ ] Enable the `plugins` group.
+- [ ] Enable the `applications` group.
+- [ ] Enable the `batch` group.
+- [ ] Enable the `emoji` group.
+
 ### Later releases
 
-- [ ] Enable `enterprises`, `plugins`, `applications`, `batch`, and
-      `emoji` (0.5.0).
 - [ ] Split out a supported Rust library: a `trello-api` crate with the
       HTTP client, credentials, redaction, and route table, which the CLI
       depends on. Specify its public API below first (before 1.0.0).
