@@ -232,10 +232,10 @@ fn expand<'a>(
     Ok((path, secrets))
 }
 
-/// Whether a path placeholder holds a credential. Trello's only one is the
-/// `{token}` of the `tokens` routes.
+/// Whether a path placeholder holds a credential: the `{token}` of the
+/// `tokens` routes or the API `{key}` of `applications compliance get`.
 pub(crate) fn is_secret_param(name: &str) -> bool {
-    name.eq_ignore_ascii_case("token")
+    name.eq_ignore_ascii_case("token") || name.eq_ignore_ascii_case("key")
 }
 
 /// Encode a path argument as exactly one segment. Empty, `.`, and `..` are
@@ -291,6 +291,10 @@ mod tests {
             ApiRequest::for_route(route("tokens webhooks get"), &["tok en/1234", "w1"]).unwrap();
         assert_eq!(request.path(), "/1/tokens/tok%20en%2F1234/webhooks/w1");
         assert_eq!(request.path_secrets(), ["tok en/1234", "tok%20en%2F1234"]);
+
+        let key =
+            ApiRequest::for_route(route("applications compliance get"), &["app-key-1"]).unwrap();
+        assert_eq!(key.path_secrets(), ["app-key-1", "app-key-1"]);
 
         let other = ApiRequest::for_route(route("webhooks get"), &["w1"]).unwrap();
         assert!(other.path_secrets().is_empty());

@@ -1488,6 +1488,30 @@ fn member_notification_channel_settings_take_a_json_body() {
 /// written out independently of the inventory. Creating and updating a
 /// field send JSON bodies; the rest take no parameters.
 #[test]
+fn application_commands_map_to_the_documented_requests() {
+    let (route, request) = request(&["applications", "compliance", "get", "k1"]).unwrap();
+    assert_eq!(
+        (request.method(), request.path()),
+        (Method::Get, "/1/applications/k1/compliance")
+    );
+    assert!(pairs(&request).is_empty());
+    assert!(request.request_body().is_none());
+    // The key is an API key; diagnostics redact it.
+    assert_eq!(request.path_secrets(), ["k1", "k1"]);
+
+    let applications: Vec<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("applications "))
+        .collect();
+    assert_eq!(
+        applications,
+        [route.command.as_str()],
+        "every application command has a case"
+    );
+    assert!(parse(&["applications", "compliance", "get"]).is_err());
+}
+
+#[test]
 fn plugin_commands_map_to_the_documented_requests() {
     use Method::{Get, Post, Put};
     let without_body: &[MappingCase] = &[

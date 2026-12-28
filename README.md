@@ -25,7 +25,7 @@ Trello URL, `search --all`, and inputs checked before any request.
 
 ## Status
 
-The client is in development toward v1. 259 of the 262 commands in the
+The client is in development toward v1. 260 of the 262 commands in the
 inventory run today:
 
 | Group | Commands |
@@ -45,12 +45,12 @@ inventory run today:
 | `plugins` | 5 |
 | `webhooks` | 5 |
 | `search` | 2 |
+| `applications` | 1 |
 
 `cards next`, `cards previous`, `cards archive`, `cards unarchive`, and
 `cards complete` come on top of the inventory. The `auth`,
 `profile`, and `skill` utilities are complete. The remaining groups, which
-are `applications`, `batch`, and `emoji`, are mapped but not yet
-runnable.
+are `batch` and `emoji`, are mapped but not yet runnable.
 `cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap
@@ -421,6 +421,8 @@ The `tokens` commands take the token to inspect as their first argument,
 for example `trello tokens get "$TRELLO_TOKEN" --webhooks true`. Error
 messages and dry-run plans redact that argument even when it is not the
 profile's token, but the same caution about shell history applies.
+`trello applications compliance get <key>` takes an application's API key
+and redacts it the same way.
 
 `trello enterprises tokens create` returns a new enterprise token in its
 result on stdout. Redirect it to a protected file or a secret store

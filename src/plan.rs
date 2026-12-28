@@ -21,7 +21,7 @@ use crate::config::{Config, ProfileConfig};
 use crate::console::{Console, TokenInput, read_token};
 use crate::credentials::{self, API_KEY_VAR, API_TOKEN_VAR, Source};
 use crate::error::Result;
-use crate::http::{API_BASE, ApiRequest, REDACTED, Redactor};
+use crate::http::{API_BASE, ApiRequest, REDACTED, Redactor, is_secret_param};
 use crate::inventory::Route;
 use crate::profile_name::ProfileName;
 use crate::transfer::{self, Destination};
@@ -264,14 +264,16 @@ pub fn http(
 }
 
 /// The request path with secret path arguments, such as the token of a
-/// `tokens` command, replaced by a marker.
+/// `tokens` command or the API key of `applications compliance get`,
+/// replaced by a marker.
 fn sanitized_path(route: &Route, request: &ApiRequest, redactor: &Redactor) -> String {
     let path = route
         .path
         .split('/')
         .zip(request.path().split('/'))
         .map(|(template, actual)| {
-            if template.eq_ignore_ascii_case("{token}") {
+            let name = template.strip_prefix('{').and_then(|t| t.strip_suffix('}'));
+            if name.is_some_and(is_secret_param) {
                 REDACTED
             } else {
                 actual

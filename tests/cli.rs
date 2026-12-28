@@ -1349,6 +1349,74 @@ fn live_upload_reports_network_failure_without_secrets() {
 }
 
 #[test]
+fn applications_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["applications", "compliance", "get", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        help.contains("Request: GET /1/applications/{key}/compliance"),
+        "{help}"
+    );
+    fails(&mut sandbox.trello(), &["applications"], 2);
+}
+
+#[test]
+fn applications_need_credentials_and_valid_arguments() {
+    let stderr = fails(
+        &mut Sandbox::new().trello(),
+        &["applications", "compliance", "get", "k1"],
+        3,
+    );
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    fails(
+        &mut Sandbox::new().trello(),
+        &["applications", "compliance", "get"],
+        2,
+    );
+}
+
+#[test]
+fn application_dry_runs_send_nothing_and_hide_the_key() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["applications", "compliance", "get", "another-app-key-0123"])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(!stdout.contains("another-app-key-0123"), "{stdout}");
+    let plan: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(plan["command"], "applications compliance get");
+    assert_eq!(plan["path"], "/1/applications/<redacted>/compliance");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn applications_report_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["applications", "compliance", "get", "another-app-key-0123"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("GET"), "{stderr}");
+    for secret in ["key-secret-1", "token-secret-1", "another-app-key-0123"] {
+        assert!(!stderr.contains(secret), "{secret}: {stderr}");
+    }
+}
+
+#[test]
 fn plugins_help_lists_operations() {
     let sandbox = Sandbox::new();
     let output = sandbox

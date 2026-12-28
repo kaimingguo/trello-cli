@@ -19,6 +19,9 @@ rename **Unreleased** to the version and date, then start a new empty
 - The `plugins` group (5 commands): a Power-Up, its member privacy
   compliance, and its listings. `plugins update` takes the whole body in
   `--body` or `--body-file`, because Trello documents no fields for it.
+- The `applications` group (1 command): `applications compliance get`
+  reads an application's compliance data. Errors and dry-run plans
+  redact the API key it takes as an argument.
 
 ## [0.4.0] - 2026-12-25
 
