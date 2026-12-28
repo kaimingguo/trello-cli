@@ -56,11 +56,11 @@ run today:
 
 ## Roadmap
 
-v0.4 added card actions and the `workspaces`, `notifications`,
-`custom-fields`, `tokens`, and `webhooks` groups;
-[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v0.5: the
-`enterprises`, `plugins`, `applications`, `batch`, and `emoji` groups, for
-all 262 inventory commands.
+v0.5 added the `enterprises`, `plugins`, `applications`, `batch`, and
+`emoji` groups, so all 262 inventory commands run;
+[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v1.0: no new
+behavior, but a stable contract for exit codes, output shapes, flag names,
+and the configuration format.
 [docs/SPEC.md](docs/SPEC.md) holds the version plan, the to-do list, and the
 specification of planned features.
 
@@ -80,9 +80,9 @@ Each archive has a `.sha256` checksum next to it. Extract the `trello`
 binary (`trello.exe` on Windows) and put it on your `PATH`:
 
 ```sh
-shasum -a 256 -c trello-v0.4.0-macos-arm64.tar.gz.sha256
-tar -xzf trello-v0.4.0-macos-arm64.tar.gz
-sudo install trello-v0.4.0-macos-arm64/trello /usr/local/bin/
+shasum -a 256 -c trello-v0.5.0-macos-arm64.tar.gz.sha256
+tar -xzf trello-v0.5.0-macos-arm64.tar.gz
+sudo install trello-v0.5.0-macos-arm64/trello /usr/local/bin/
 ```
 
 The macOS binary is not notarized. If a browser download is blocked, clear
