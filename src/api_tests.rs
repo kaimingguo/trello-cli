@@ -1488,6 +1488,467 @@ fn member_notification_channel_settings_take_a_json_body() {
 /// written out independently of the inventory. Creating and updating a
 /// field send JSON bodies; the rest take no parameters.
 #[test]
+fn emoji_commands_map_to_the_documented_requests() {
+    let (route, plain) = request(&["emoji", "list"]).unwrap();
+    assert_eq!((plain.method(), plain.path()), (Method::Get, "/1/emoji"));
+    assert!(pairs(&plain).is_empty());
+    assert!(plain.request_body().is_none());
+
+    let (_, localized) =
+        request(&["emoji", "list", "--locale", "de", "--spritesheets", "true"]).unwrap();
+    let mut sent = pairs(&localized);
+    sent.sort();
+    assert_eq!(sent, [pair("locale", "de"), pair("spritesheets", "true")]);
+
+    let emoji: Vec<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("emoji "))
+        .collect();
+    assert_eq!(
+        emoji,
+        [route.command.as_str()],
+        "every emoji command has a case"
+    );
+    assert!(parse(&["emoji", "list", "--spritesheets", "maybe"]).is_err());
+}
+
+#[test]
+fn batch_commands_map_to_the_documented_requests() {
+    // Up to ten GET routes, without the version prefix, comma-separated.
+    let (route, request) =
+        request(&["batch", "run", "--urls", "/members/trello,/cards/c1"]).unwrap();
+    assert_eq!(
+        (request.method(), request.path()),
+        (Method::Get, "/1/batch")
+    );
+    assert_eq!(pairs(&request), [pair("urls", "/members/trello,/cards/c1")]);
+    assert!(request.request_body().is_none());
+
+    let batch: Vec<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("batch "))
+        .collect();
+    assert_eq!(
+        batch,
+        [route.command.as_str()],
+        "every batch command has a case"
+    );
+    assert!(parse(&["batch", "run"]).is_err());
+}
+
+#[test]
+fn application_commands_map_to_the_documented_requests() {
+    let (route, request) = request(&["applications", "compliance", "get", "k1"]).unwrap();
+    assert_eq!(
+        (request.method(), request.path()),
+        (Method::Get, "/1/applications/k1/compliance")
+    );
+    assert!(pairs(&request).is_empty());
+    assert!(request.request_body().is_none());
+    // The key is an API key; diagnostics redact it.
+    assert_eq!(request.path_secrets(), ["k1", "k1"]);
+
+    let applications: Vec<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("applications "))
+        .collect();
+    assert_eq!(
+        applications,
+        [route.command.as_str()],
+        "every application command has a case"
+    );
+    assert!(parse(&["applications", "compliance", "get"]).is_err());
+}
+
+#[test]
+fn plugin_commands_map_to_the_documented_requests() {
+    use Method::{Get, Post, Put};
+    let without_body: &[MappingCase] = &[
+        (&["plugins", "get", "p1"], Get, "/1/plugins/p1", &[]),
+        (
+            &["plugins", "compliance", "member-privacy", "get", "p1"],
+            Get,
+            "/1/plugins/p1/compliance/memberPrivacy",
+            &[],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in without_body {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        assert_eq!(pairs(&request).len(), query.len(), "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+
+    let (route, create) = request(&[
+        "plugins",
+        "listings",
+        "create",
+        "p1",
+        "--locale",
+        "en-US",
+        "--name",
+        "Timer",
+        "--overview",
+        "Track time",
+        "--description",
+        "Track time on cards",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (create.method(), create.path()),
+        (Post, "/1/plugins/p1/listings")
+    );
+    assert!(pairs(&create).is_empty());
+    assert_eq!(
+        body_json(&create),
+        json!({
+            "locale": "en-US",
+            "name": "Timer",
+            "overview": "Track time",
+            "description": "Track time on cards",
+        })
+    );
+
+    let (route, update) = request(&[
+        "plugins", "listings", "update", "p1", "l1", "--name", "Timer 2",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (update.method(), update.path()),
+        (Put, "/1/plugins/p1/listings/l1")
+    );
+    assert_eq!(body_json(&update), json!({"name": "Timer 2"}));
+
+    // Trello documents no fields for a plugin update; the body is sent
+    // whole (see `inventory/overrides.toml`).
+    let (route, plugin) =
+        request(&["plugins", "update", "p1", "--body", r#"{"public":false}"#]).unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!((plugin.method(), plugin.path()), (Put, "/1/plugins/p1"));
+    assert!(pairs(&plugin).is_empty());
+    assert_eq!(body_json(&plugin), json!({"public": false}));
+    let (_, empty) = request(&["plugins", "update", "p1"]).unwrap();
+    assert!(empty.request_body().is_none());
+
+    let plugins: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("plugins "))
+        .collect();
+    assert_eq!(covered, plugins, "every plugin command has a case");
+    assert!(parse(&["plugins", "listings", "update", "p1"]).is_err());
+}
+
+/// Every enterprise command, with the request Trello documents for it,
+/// written out independently of the inventory.
+#[test]
+fn enterprise_commands_map_to_the_documented_requests() {
+    use Method::{Delete, Get, Post, Put};
+    let cases: &[MappingCase] = &[
+        (
+            &["enterprises", "get", "e1", "--fields", "name,displayName"],
+            Get,
+            "/1/enterprises/e1",
+            &[("fields", "name,displayName")],
+        ),
+        (
+            &[
+                "enterprises",
+                "get",
+                "e1",
+                "--members",
+                "all",
+                "--member-count",
+                "10",
+            ],
+            Get,
+            "/1/enterprises/e1",
+            &[("member_count", "10"), ("members", "all")],
+        ),
+        (
+            &["enterprises", "auditlog", "list", "e1"],
+            Get,
+            "/1/enterprises/e1/auditlog",
+            &[],
+        ),
+        (
+            &[
+                "enterprises",
+                "admins",
+                "list",
+                "e1",
+                "--fields",
+                "fullName",
+            ],
+            Get,
+            "/1/enterprises/e1/admins",
+            &[("fields", "fullName")],
+        ),
+        (
+            &["enterprises", "admins", "update", "e1", "m1"],
+            Put,
+            "/1/enterprises/e1/admins/m1",
+            &[],
+        ),
+        (
+            &["enterprises", "admins", "delete", "e1", "m1"],
+            Delete,
+            "/1/enterprises/e1/admins/m1",
+            &[],
+        ),
+        (
+            &[
+                "enterprises",
+                "claimable-organizations",
+                "get",
+                "e1",
+                "--limit",
+                "20",
+                "--active-since",
+                "2026-01-01",
+            ],
+            Get,
+            "/1/enterprises/e1/claimableOrganizations",
+            &[("activeSince", "2026-01-01"), ("limit", "20")],
+        ),
+        (
+            &["enterprises", "pending-organizations", "list", "e1"],
+            Get,
+            "/1/enterprises/e1/pendingOrganizations",
+            &[],
+        ),
+        (
+            &[
+                "enterprises",
+                "tokens",
+                "create",
+                "e1",
+                "--expiration",
+                "1day",
+            ],
+            Post,
+            "/1/enterprises/e1/tokens",
+            &[("expiration", "1day")],
+        ),
+        (
+            &[
+                "enterprises",
+                "signup-url",
+                "get",
+                "e1",
+                "--tos-accepted",
+                "true",
+            ],
+            Get,
+            "/1/enterprises/e1/signupUrl",
+            &[("tosAccepted", "true")],
+        ),
+        (
+            &[
+                "enterprises",
+                "members",
+                "list",
+                "e1",
+                "--sort-by",
+                "fullName",
+            ],
+            Get,
+            "/1/enterprises/e1/members",
+            &[("sortBy", "fullName")],
+        ),
+        (
+            &[
+                "enterprises",
+                "users",
+                "list",
+                "e1",
+                "--licensed",
+                "true",
+                "--search",
+                "ana",
+            ],
+            Get,
+            "/1/enterprises/e1/members/query",
+            &[("licensed", "true"), ("search", "ana")],
+        ),
+        (
+            &[
+                "enterprises",
+                "members",
+                "get",
+                "e1",
+                "m1",
+                "--fields",
+                "username",
+            ],
+            Get,
+            "/1/enterprises/e1/members/m1",
+            &[("fields", "username")],
+        ),
+        (
+            &[
+                "enterprises",
+                "members",
+                "licensed",
+                "update",
+                "e1",
+                "m1",
+                "--value",
+                "false",
+            ],
+            Put,
+            "/1/enterprises/e1/members/m1/licensed",
+            &[("value", "false")],
+        ),
+        (
+            &[
+                "enterprises",
+                "members",
+                "deactivated",
+                "update",
+                "e1",
+                "m1",
+                "--value",
+                "true",
+            ],
+            Put,
+            "/1/enterprises/e1/members/m1/deactivated",
+            &[("value", "true")],
+        ),
+        (
+            &[
+                "enterprises",
+                "organizations",
+                "list",
+                "e1",
+                "--filter",
+                "open",
+            ],
+            Get,
+            "/1/enterprises/e1/organizations",
+            &[("filter", "open")],
+        ),
+        (
+            &[
+                "enterprises",
+                "organizations",
+                "transfer",
+                "e1",
+                "--id-organization",
+                "o1",
+            ],
+            Put,
+            "/1/enterprises/e1/organizations",
+            &[("idOrganization", "o1")],
+        ),
+        (
+            &["enterprises", "organizations", "delete", "e1", "o1"],
+            Delete,
+            "/1/enterprises/e1/organizations/o1",
+            &[],
+        ),
+        // Trello documents the bulk accept as a GET.
+        (
+            &["enterprises", "organizations", "bulk-accept", "e1", "o1,o2"],
+            Get,
+            "/1/enterprises/e1/organizations/bulk/o1,o2",
+            &[],
+        ),
+        (
+            &[
+                "enterprises",
+                "transferrable",
+                "organization",
+                "get",
+                "e1",
+                "o1",
+            ],
+            Get,
+            "/1/enterprises/e1/transferrable/organization/o1",
+            &[],
+        ),
+        (
+            &["enterprises", "transferrable", "bulk", "get", "e1", "o1,o2"],
+            Get,
+            "/1/enterprises/e1/transferrable/bulk/o1,o2",
+            &[],
+        ),
+        (
+            &[
+                "enterprises",
+                "join-requests",
+                "decline",
+                "e1",
+                "--id-organizations",
+                "o1",
+                "--id-organizations",
+                "o2",
+            ],
+            Put,
+            "/1/enterprises/e1/enterpriseJoinRequest/bulk",
+            &[("idOrganizations", "o1"), ("idOrganizations", "o2")],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in cases {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        let mut sent = pairs(&request);
+        sent.sort();
+        let expected: Vec<_> = query
+            .iter()
+            .map(|(name, value)| pair(name, value))
+            .collect();
+        assert_eq!(sent, expected, "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+
+    let enterprises: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("enterprises "))
+        .collect();
+    assert_eq!(covered, enterprises, "every enterprise command has a case");
+
+    // Required values, and booleans that must be `true` or `false`.
+    for args in [
+        &["enterprises", "members", "licensed", "update", "e1", "m1"][..],
+        &[
+            "enterprises",
+            "members",
+            "deactivated",
+            "update",
+            "e1",
+            "m1",
+            "--value",
+            "yes",
+        ],
+        &["enterprises", "organizations", "transfer", "e1"],
+        &["enterprises", "join-requests", "decline", "e1"],
+        &["enterprises", "users", "list", "e1", "--admin", "maybe"],
+        &["enterprises", "admins", "update", "e1"],
+    ] {
+        assert!(parse(args).is_err(), "{args:?}");
+    }
+}
+
+#[test]
+fn enterprise_organizations_walk_pages_by_start_index() {
+    let route = routes()
+        .find(|route| route.command == "enterprises organizations list")
+        .unwrap();
+    let rule = route.pagination.as_ref().expect("a pagination rule");
+    assert_eq!(rule.param, "startIndex");
+    assert_eq!(rule.limit_param.as_deref(), Some("count"));
+    assert!(parse(&["enterprises", "organizations", "list", "e1", "--all"]).is_ok());
+}
+
+#[test]
 fn webhook_commands_map_to_the_documented_requests() {
     use Method::{Delete, Get, Post, Put};
     let cases: &[MappingCase] = &[

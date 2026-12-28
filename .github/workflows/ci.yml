@@ -34,10 +34,12 @@ jobs:
       # still be warning-free.
       - name: Clippy without optional features
         run: cargo clippy --all-targets --no-default-features --locked -- -D warnings
+      # Every inventory command must be runnable, so a refreshed export
+      # cannot add commands that are mapped but not enabled.
       - name: REST inventory
         run: |
           cargo xtask inventory check
-          cargo xtask inventory coverage >> "$GITHUB_STEP_SUMMARY"
+          cargo xtask inventory coverage --require-implemented >> "$GITHUB_STEP_SUMMARY"
 
   test:
     name: test (${{ matrix.os }})

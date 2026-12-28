@@ -25,8 +25,8 @@ Trello URL, `search --all`, and inputs checked before any request.
 
 ## Status
 
-The client is in development toward v1. 233 of the 262 commands in the
-inventory run today:
+The client is in development toward v1. All 262 commands in the inventory
+run today:
 
 | Group | Commands |
 | --- | --- |
@@ -34,6 +34,7 @@ inventory run today:
 | `boards` | 42 |
 | `cards` | 42 |
 | `workspaces` | 26 |
+| `enterprises` | 21 |
 | `actions` | 16 |
 | `checklists` | 12 |
 | `lists` | 11 |
@@ -41,23 +42,25 @@ inventory run today:
 | `custom-fields` | 8 |
 | `tokens` | 8 |
 | `labels` | 5 |
+| `plugins` | 5 |
 | `webhooks` | 5 |
 | `search` | 2 |
+| `applications` | 1 |
+| `batch` | 1 |
+| `emoji` | 1 |
 
 `cards next`, `cards previous`, `cards archive`, `cards unarchive`, and
 `cards complete` come on top of the inventory. The `auth`,
-`profile`, and `skill` utilities are complete. The remaining groups, which
-are `enterprises`, `plugins`, `applications`, `batch`, and `emoji`, are
-mapped but not yet runnable.
+`profile`, and `skill` utilities are complete.
 `cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap
 
-v0.4 added card actions and the `workspaces`, `notifications`,
-`custom-fields`, `tokens`, and `webhooks` groups;
-[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v0.5: the
-`enterprises`, `plugins`, `applications`, `batch`, and `emoji` groups, for
-all 262 inventory commands.
+v0.5 added the `enterprises`, `plugins`, `applications`, `batch`, and
+`emoji` groups, so all 262 inventory commands run;
+[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v1.0: no new
+behavior, but a stable contract for exit codes, output shapes, flag names,
+and the configuration format.
 [docs/SPEC.md](docs/SPEC.md) holds the version plan, the to-do list, and the
 specification of planned features.
 
@@ -77,9 +80,9 @@ Each archive has a `.sha256` checksum next to it. Extract the `trello`
 binary (`trello.exe` on Windows) and put it on your `PATH`:
 
 ```sh
-shasum -a 256 -c trello-v0.4.0-macos-arm64.tar.gz.sha256
-tar -xzf trello-v0.4.0-macos-arm64.tar.gz
-sudo install trello-v0.4.0-macos-arm64/trello /usr/local/bin/
+shasum -a 256 -c trello-v0.5.0-macos-arm64.tar.gz.sha256
+tar -xzf trello-v0.5.0-macos-arm64.tar.gz
+sudo install trello-v0.5.0-macos-arm64/trello /usr/local/bin/
 ```
 
 The macOS binary is not notarized. If a browser download is blocked, clear
@@ -193,6 +196,13 @@ trello boards get --help       # arguments, flags, and the request it sends
 Operation help ends with the HTTP request, such as
 `Request: GET /1/boards/{id}`. Deprecated operations are labeled in help and
 print a warning on stderr when run.
+
+`trello batch run` sends up to ten GET routes in one request. Give them
+comma-separated, without the `/1` version prefix:
+
+```sh
+trello batch run --urls /members/me,/boards/BOARD_ID/lists
+```
 
 ### Arguments and flags
 
@@ -325,7 +335,9 @@ Routes with a JSON body accept body-field flags, or the whole body as one of:
   unless `--content-type <media-type>` names another type the route
   documents.
 
-Body-field flags cannot be combined with `--body` or `--body-file`.
+Body-field flags cannot be combined with `--body` or `--body-file`. A
+route whose fields Trello does not document, such as `plugins update`,
+takes only the whole body.
 
 A body-field flag sends its value as a JSON string, number, or boolean.
 For a field that takes an array or object, send the whole body instead.
@@ -417,6 +429,12 @@ The `tokens` commands take the token to inspect as their first argument,
 for example `trello tokens get "$TRELLO_TOKEN" --webhooks true`. Error
 messages and dry-run plans redact that argument even when it is not the
 profile's token, but the same caution about shell history applies.
+`trello applications compliance get <key>` takes an application's API key
+and redacts it the same way.
+
+`trello enterprises tokens create` returns a new enterprise token in its
+result on stdout. Redirect it to a protected file or a secret store
+rather than a shared log.
 
 The config file is at:
 
@@ -551,7 +569,8 @@ writing.
 CI (`.github/workflows/ci.yml`) runs three jobs:
 
 - **lint**, on Linux: formatting, Clippy with and without optional
-  features, and the REST inventory check.
+  features, and the REST inventory check. It also fails if any inventory
+  command is not runnable.
 - **test**, on Windows, macOS, and Linux: the test suite (also without
   optional features on Linux) and a release build.
 - **coverage**, on Linux: line coverage with
@@ -622,7 +641,7 @@ rules, and request bodies the export omits, live in
 | --- | --- |
 | `cargo xtask inventory generate` | Regenerate `routes.json` from the export and the overrides. |
 | `cargo xtask inventory check` | Fail on drift, unmapped operations, or collisions. |
-| `cargo xtask inventory coverage` | Report mapped and implemented commands by group. |
+| `cargo xtask inventory coverage` | Report mapped and implemented commands by group. `--require-implemented` fails unless every command is runnable, as in CI. |
 
 A command becomes runnable when it is listed in `IMPLEMENTED` in
 `src/inventory.rs`. Each group's branch adds its commands there. It also

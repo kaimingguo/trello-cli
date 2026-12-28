@@ -84,6 +84,9 @@ pub struct BodyOverride {
     /// Link to the documentation that was reviewed.
     pub reference: String,
     pub note: String,
+    /// Body-field flags. With none, the body is sent only with `--body`
+    /// or `--body-file`.
+    #[serde(default)]
     pub fields: Vec<BodyField>,
 }
 

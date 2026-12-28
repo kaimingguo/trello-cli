@@ -29,7 +29,9 @@ cargo build --release --locked
 ```
 
 `cargo xtask inventory coverage` reports mapped and implemented commands by
-group.
+group. CI runs it with `--require-implemented`, which fails unless every
+inventory command is in `IMPLEMENTED`, so a new route needs its group
+enabled in the same change.
 
 CI also measures line coverage with `cargo llvm-cov` and uploads it to
 Codecov; see README.md ("Development"). New code should come with tests

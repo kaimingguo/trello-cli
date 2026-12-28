@@ -11,6 +11,27 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
+The `enterprises`, `plugins`, `applications`, `batch`, and `emoji` groups:
+all 262 inventory commands now run.
+
+### Added
+
+- The `enterprises` group (21 commands): an enterprise, its admins, audit
+  log, members and licenses, organizations and join requests, signup URL,
+  and tokens. `enterprises organizations list --all` walks every page.
+- The `plugins` group (5 commands): a Power-Up, its member privacy
+  compliance, and its listings. `plugins update` takes the whole body in
+  `--body` or `--body-file`, because Trello documents no fields for it.
+- The `applications` group (1 command): `applications compliance get`
+  reads an application's compliance data. Errors and dry-run plans
+  redact the API key it takes as an argument.
+- The `batch` group (1 command): `batch run --urls` sends up to ten GET
+  routes in one request.
+- The `emoji` group (1 command): `emoji list`, in a `--locale` and with
+  `--spritesheets`. Every command in the route inventory now runs.
+
 ## [0.4.0] - 2026-12-25
 
 Card actions and the `workspaces`, `notifications`, `custom-fields`,
@@ -141,7 +162,8 @@ Linux, and Windows.
   Windows x86-64, each with a SHA-256 checksum, plus a `Dockerfile` for a
   container image.
 
-[Unreleased]: https://github.com/kaimingguo/trello-cli/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/kaimingguo/trello-cli/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/kaimingguo/trello-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kaimingguo/trello-cli/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kaimingguo/trello-cli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/kaimingguo/trello-cli/compare/v0.1.0...v0.2.0

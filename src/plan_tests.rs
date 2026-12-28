@@ -280,6 +280,26 @@ fn token_path_arguments_and_known_secrets_are_redacted() {
 }
 
 #[test]
+fn api_key_path_arguments_are_redacted() {
+    // `applications compliance get` takes an application's API key, which
+    // need not be the profile's own.
+    let fixture = Fixture::new().profile(Some(KEY), false);
+    let route = inventory::embedded()
+        .routes
+        .iter()
+        .find(|route| route.path == "/1/applications/{key}/compliance")
+        .unwrap();
+    let request = ApiRequest::for_route(route, &["another-app-key-0123"]).unwrap();
+    let matches = clap::Command::new("t").get_matches_from(["t"]);
+    let plan = fixture
+        .with_facts(|facts| http(facts, route, &matches, &request))
+        .unwrap();
+    assert_eq!(plan.path, "/1/applications/<redacted>/compliance");
+    let text = serde_json::to_string(&plan).unwrap();
+    assert!(!text.contains("another-app-key-0123"), "{text}");
+}
+
+#[test]
 fn browser_login_plans_consent_and_an_interactive_prompt() {
     let fixture = Fixture::new().profile(Some(KEY), false);
     let plan = fixture.plan(

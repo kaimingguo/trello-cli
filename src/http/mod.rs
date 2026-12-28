@@ -20,5 +20,6 @@ pub use client::{
     NetworkSettings,
 };
 pub use credentials::{Credentials, REDACTED, Redactor, Secret};
+pub(crate) use request::is_secret_param;
 pub use request::{ApiRequest, RequestBody};
 pub use response::ApiResponse;
