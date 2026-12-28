@@ -22,7 +22,7 @@ The version plan is a proposal; reorder it as priorities change.
 | 0.5.0 | Full coverage | `enterprises` (21), `plugins` (5), `applications` (1), `batch` (1), and `emoji` (1): all 262 inventory commands. |
 | 1.0.0 | Stable contract | No new behavior. Freeze the exit codes, output shapes, flag names, and configuration format, and commit to semantic versioning for them. |
 
-Coverage today: 254 of 262 commands. `cargo xtask inventory coverage`
+Coverage today: 259 of 262 commands. `cargo xtask inventory coverage`
 prints the current numbers.
 
 ## To-do
@@ -47,7 +47,7 @@ prints the current numbers.
 ### 0.5.0
 
 - [x] Enable the `enterprises` group.
-- [ ] Enable the `plugins` group.
+- [x] Enable the `plugins` group.
 - [ ] Enable the `applications` group.
 - [ ] Enable the `batch` group.
 - [ ] Enable the `emoji` group.

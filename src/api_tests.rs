@@ -1487,6 +1487,89 @@ fn member_notification_channel_settings_take_a_json_body() {
 /// Every custom field command, with the request Trello documents for it,
 /// written out independently of the inventory. Creating and updating a
 /// field send JSON bodies; the rest take no parameters.
+#[test]
+fn plugin_commands_map_to_the_documented_requests() {
+    use Method::{Get, Post, Put};
+    let without_body: &[MappingCase] = &[
+        (&["plugins", "get", "p1"], Get, "/1/plugins/p1", &[]),
+        (
+            &["plugins", "compliance", "member-privacy", "get", "p1"],
+            Get,
+            "/1/plugins/p1/compliance/memberPrivacy",
+            &[],
+        ),
+    ];
+    let mut covered = BTreeSet::new();
+    for (args, method, path, query) in without_body {
+        let (route, request) = request(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        covered.insert(route.command.as_str());
+        assert_eq!(request.method(), *method, "{args:?}");
+        assert_eq!(request.path(), *path, "{args:?}");
+        assert_eq!(pairs(&request).len(), query.len(), "{args:?}");
+        assert!(request.request_body().is_none(), "{args:?}");
+    }
+
+    let (route, create) = request(&[
+        "plugins",
+        "listings",
+        "create",
+        "p1",
+        "--locale",
+        "en-US",
+        "--name",
+        "Timer",
+        "--overview",
+        "Track time",
+        "--description",
+        "Track time on cards",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (create.method(), create.path()),
+        (Post, "/1/plugins/p1/listings")
+    );
+    assert!(pairs(&create).is_empty());
+    assert_eq!(
+        body_json(&create),
+        json!({
+            "locale": "en-US",
+            "name": "Timer",
+            "overview": "Track time",
+            "description": "Track time on cards",
+        })
+    );
+
+    let (route, update) = request(&[
+        "plugins", "listings", "update", "p1", "l1", "--name", "Timer 2",
+    ])
+    .unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!(
+        (update.method(), update.path()),
+        (Put, "/1/plugins/p1/listings/l1")
+    );
+    assert_eq!(body_json(&update), json!({"name": "Timer 2"}));
+
+    // Trello documents no fields for a plugin update; the body is sent
+    // whole (see `inventory/overrides.toml`).
+    let (route, plugin) =
+        request(&["plugins", "update", "p1", "--body", r#"{"public":false}"#]).unwrap();
+    covered.insert(route.command.as_str());
+    assert_eq!((plugin.method(), plugin.path()), (Put, "/1/plugins/p1"));
+    assert!(pairs(&plugin).is_empty());
+    assert_eq!(body_json(&plugin), json!({"public": false}));
+    let (_, empty) = request(&["plugins", "update", "p1"]).unwrap();
+    assert!(empty.request_body().is_none());
+
+    let plugins: BTreeSet<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("plugins "))
+        .collect();
+    assert_eq!(covered, plugins, "every plugin command has a case");
+    assert!(parse(&["plugins", "listings", "update", "p1"]).is_err());
+}
+
 /// Every enterprise command, with the request Trello documents for it,
 /// written out independently of the inventory.
 #[test]

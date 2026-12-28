@@ -11814,7 +11814,15 @@
         }
       ],
       "params": [],
-      "body": null,
+      "body": {
+        "modes": [
+          "json"
+        ],
+        "media_types": [
+          "application/json"
+        ],
+        "required": false
+      },
       "response": {
         "kind": "json"
       },
@@ -11828,7 +11836,8 @@
         ]
       },
       "notes": [
-        "source path \"/plugins/{id}/\" normalized"
+        "source path \"/plugins/{id}/\" normalized",
+        "request body from overrides: the reference lists no fields for a plugin update, so the body is sent whole with `--body` or `--body-file`; reviewed against https://developer.atlassian.com/cloud/trello/rest/api-group-plugins/#api-plugins-id-put"
       ]
     },
     {

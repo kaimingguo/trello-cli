@@ -1349,6 +1349,83 @@ fn live_upload_reports_network_failure_without_secrets() {
 }
 
 #[test]
+fn plugins_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["plugins", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for operation in ["get", "update", "listings", "compliance"] {
+        assert!(help.contains(operation), "{operation}: {help}");
+    }
+    let output = sandbox
+        .trello()
+        .args(["plugins", "update", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    for text in ["--body", "--body-file", "Request: PUT /1/plugins/{id}"] {
+        assert!(help.contains(text), "{text}: {help}");
+    }
+    fails(&mut sandbox.trello(), &["plugins"], 2);
+}
+
+#[test]
+fn plugins_need_credentials_and_valid_arguments() {
+    let stderr = fails(&mut Sandbox::new().trello(), &["plugins", "get", "p1"], 3);
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    let sandbox = Sandbox::new();
+    for args in [
+        &["plugins", "get"][..],
+        &["plugins", "listings", "update", "p1"],
+        &["plugins", "update", "p1", "--body", "{"],
+        &["plugins", "update", "p1", "--name", "Timer"],
+    ] {
+        fails(&mut sandbox.trello(), args, 2);
+    }
+}
+
+#[test]
+fn plugin_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["plugins", "update", "p1", "--body", r#"{"public":false}"#])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "plugins update");
+    assert_eq!(plan["method"], "PUT");
+    assert_eq!(plan["path"], "/1/plugins/p1");
+    assert_eq!(plan["body"]["mode"], "json");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn plugins_report_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["plugins", "listings", "create", "p1", "--name", "Timer"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("POST"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn enterprises_help_lists_operations() {
     let sandbox = Sandbox::new();
     let output = sandbox

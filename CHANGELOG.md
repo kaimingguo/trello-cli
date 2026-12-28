@@ -16,6 +16,9 @@ rename **Unreleased** to the version and date, then start a new empty
 - The `enterprises` group (21 commands): an enterprise, its admins, audit
   log, members and licenses, organizations and join requests, signup URL,
   and tokens. `enterprises organizations list --all` walks every page.
+- The `plugins` group (5 commands): a Power-Up, its member privacy
+  compliance, and its listings. `plugins update` takes the whole body in
+  `--body` or `--body-file`, because Trello documents no fields for it.
 
 ## [0.4.0] - 2026-12-25
 

@@ -25,7 +25,7 @@ Trello URL, `search --all`, and inputs checked before any request.
 
 ## Status
 
-The client is in development toward v1. 254 of the 262 commands in the
+The client is in development toward v1. 259 of the 262 commands in the
 inventory run today:
 
 | Group | Commands |
@@ -42,14 +42,15 @@ inventory run today:
 | `custom-fields` | 8 |
 | `tokens` | 8 |
 | `labels` | 5 |
+| `plugins` | 5 |
 | `webhooks` | 5 |
 | `search` | 2 |
 
 `cards next`, `cards previous`, `cards archive`, `cards unarchive`, and
 `cards complete` come on top of the inventory. The `auth`,
 `profile`, and `skill` utilities are complete. The remaining groups, which
-are `plugins`, `applications`, `batch`, and `emoji`, are mapped but not
-yet runnable.
+are `applications`, `batch`, and `emoji`, are mapped but not yet
+runnable.
 `cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap
@@ -326,7 +327,9 @@ Routes with a JSON body accept body-field flags, or the whole body as one of:
   unless `--content-type <media-type>` names another type the route
   documents.
 
-Body-field flags cannot be combined with `--body` or `--body-file`.
+Body-field flags cannot be combined with `--body` or `--body-file`. A
+route whose fields Trello does not document, such as `plugins update`,
+takes only the whole body.
 
 A body-field flag sends its value as a JSON string, number, or boolean.
 For a field that takes an array or object, send the whole body instead.
