@@ -569,7 +569,8 @@ writing.
 CI (`.github/workflows/ci.yml`) runs three jobs:
 
 - **lint**, on Linux: formatting, Clippy with and without optional
-  features, and the REST inventory check.
+  features, and the REST inventory check. It also fails if any inventory
+  command is not runnable.
 - **test**, on Windows, macOS, and Linux: the test suite (also without
   optional features on Linux) and a release build.
 - **coverage**, on Linux: line coverage with
@@ -640,7 +641,7 @@ rules, and request bodies the export omits, live in
 | --- | --- |
 | `cargo xtask inventory generate` | Regenerate `routes.json` from the export and the overrides. |
 | `cargo xtask inventory check` | Fail on drift, unmapped operations, or collisions. |
-| `cargo xtask inventory coverage` | Report mapped and implemented commands by group. |
+| `cargo xtask inventory coverage` | Report mapped and implemented commands by group. `--require-implemented` fails unless every command is runnable, as in CI. |
 
 A command becomes runnable when it is listed in `IMPLEMENTED` in
 `src/inventory.rs`. Each group's branch adds its commands there. It also
