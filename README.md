@@ -25,7 +25,7 @@ Trello URL, `search --all`, and inputs checked before any request.
 
 ## Status
 
-The client is in development toward v1. 260 of the 262 commands in the
+The client is in development toward v1. 261 of the 262 commands in the
 inventory run today:
 
 | Group | Commands |
@@ -46,11 +46,12 @@ inventory run today:
 | `webhooks` | 5 |
 | `search` | 2 |
 | `applications` | 1 |
+| `batch` | 1 |
 
 `cards next`, `cards previous`, `cards archive`, `cards unarchive`, and
 `cards complete` come on top of the inventory. The `auth`,
-`profile`, and `skill` utilities are complete. The remaining groups, which
-are `batch` and `emoji`, are mapped but not yet runnable.
+`profile`, and `skill` utilities are complete. The remaining group,
+`emoji`, is mapped but not yet runnable.
 `cargo xtask inventory coverage` prints the current numbers.
 
 ## Roadmap
@@ -195,6 +196,13 @@ trello boards get --help       # arguments, flags, and the request it sends
 Operation help ends with the HTTP request, such as
 `Request: GET /1/boards/{id}`. Deprecated operations are labeled in help and
 print a warning on stderr when run.
+
+`trello batch run` sends up to ten GET routes in one request. Give them
+comma-separated, without the `/1` version prefix:
+
+```sh
+trello batch run --urls /members/me,/boards/BOARD_ID/lists
+```
 
 ### Arguments and flags
 

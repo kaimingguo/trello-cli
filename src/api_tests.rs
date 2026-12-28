@@ -1488,6 +1488,30 @@ fn member_notification_channel_settings_take_a_json_body() {
 /// written out independently of the inventory. Creating and updating a
 /// field send JSON bodies; the rest take no parameters.
 #[test]
+fn batch_commands_map_to_the_documented_requests() {
+    // Up to ten GET routes, without the version prefix, comma-separated.
+    let (route, request) =
+        request(&["batch", "run", "--urls", "/members/trello,/cards/c1"]).unwrap();
+    assert_eq!(
+        (request.method(), request.path()),
+        (Method::Get, "/1/batch")
+    );
+    assert_eq!(pairs(&request), [pair("urls", "/members/trello,/cards/c1")]);
+    assert!(request.request_body().is_none());
+
+    let batch: Vec<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("batch "))
+        .collect();
+    assert_eq!(
+        batch,
+        [route.command.as_str()],
+        "every batch command has a case"
+    );
+    assert!(parse(&["batch", "run"]).is_err());
+}
+
+#[test]
 fn application_commands_map_to_the_documented_requests() {
     let (route, request) = request(&["applications", "compliance", "get", "k1"]).unwrap();
     assert_eq!(

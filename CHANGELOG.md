@@ -22,6 +22,8 @@ rename **Unreleased** to the version and date, then start a new empty
 - The `applications` group (1 command): `applications compliance get`
   reads an application's compliance data. Errors and dry-run plans
   redact the API key it takes as an argument.
+- The `batch` group (1 command): `batch run --urls` sends up to ten GET
+  routes in one request.
 
 ## [0.4.0] - 2026-12-25
 

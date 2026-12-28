@@ -1349,6 +1349,69 @@ fn live_upload_reports_network_failure_without_secrets() {
 }
 
 #[test]
+fn batch_help_lists_operations() {
+    let sandbox = Sandbox::new();
+    let output = sandbox
+        .trello()
+        .args(["batch", "run", "--help"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for text in ["--urls", "comma-separated", "Request: GET /1/batch"] {
+        assert!(help.contains(text), "{text}: {help}");
+    }
+    fails(&mut sandbox.trello(), &["batch"], 2);
+}
+
+#[test]
+fn batch_needs_credentials_and_valid_arguments() {
+    let stderr = fails(
+        &mut Sandbox::new().trello(),
+        &["batch", "run", "--urls", "/members/me"],
+        3,
+    );
+    assert!(stderr.contains("missing Trello API key"), "{stderr}");
+    fails(&mut Sandbox::new().trello(), &["batch", "run"], 2);
+}
+
+#[test]
+fn batch_dry_runs_send_nothing() {
+    let sandbox = Sandbox::new();
+    let proxy = WatchedProxy::new();
+    let before = snapshot(sandbox.home());
+    let output = proxy
+        .trello(&sandbox)
+        .args(["batch", "run", "--urls", "/members/me,/boards/b1"])
+        .args(["--dry-run", "-o", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let plan: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan["command"], "batch run");
+    assert_eq!(plan["method"], "GET");
+    assert_eq!(plan["path"], "/1/batch");
+    assert!(!proxy.connected());
+    assert_eq!(snapshot(sandbox.home()), before);
+}
+
+#[test]
+fn batch_reports_network_failure_without_secrets() {
+    let output = offline_with_credentials(&Sandbox::new())
+        .args(["batch", "run", "--urls", "/members/me"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(5), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("GET"), "{stderr}");
+    assert!(
+        !stderr.contains("key-secret-1") && !stderr.contains("token-secret-1"),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn applications_help_lists_operations() {
     let sandbox = Sandbox::new();
     let output = sandbox
