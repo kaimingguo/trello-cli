@@ -24,6 +24,8 @@ rename **Unreleased** to the version and date, then start a new empty
   redact the API key it takes as an argument.
 - The `batch` group (1 command): `batch run --urls` sends up to ten GET
   routes in one request.
+- The `emoji` group (1 command): `emoji list`, in a `--locale` and with
+  `--spritesheets`. Every command in the route inventory now runs.
 
 ## [0.4.0] - 2026-12-25
 

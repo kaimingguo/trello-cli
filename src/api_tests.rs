@@ -1488,6 +1488,31 @@ fn member_notification_channel_settings_take_a_json_body() {
 /// written out independently of the inventory. Creating and updating a
 /// field send JSON bodies; the rest take no parameters.
 #[test]
+fn emoji_commands_map_to_the_documented_requests() {
+    let (route, plain) = request(&["emoji", "list"]).unwrap();
+    assert_eq!((plain.method(), plain.path()), (Method::Get, "/1/emoji"));
+    assert!(pairs(&plain).is_empty());
+    assert!(plain.request_body().is_none());
+
+    let (_, localized) =
+        request(&["emoji", "list", "--locale", "de", "--spritesheets", "true"]).unwrap();
+    let mut sent = pairs(&localized);
+    sent.sort();
+    assert_eq!(sent, [pair("locale", "de"), pair("spritesheets", "true")]);
+
+    let emoji: Vec<&str> = routes()
+        .map(|route| route.command.as_str())
+        .filter(|command| command.starts_with("emoji "))
+        .collect();
+    assert_eq!(
+        emoji,
+        [route.command.as_str()],
+        "every emoji command has a case"
+    );
+    assert!(parse(&["emoji", "list", "--spritesheets", "maybe"]).is_err());
+}
+
+#[test]
 fn batch_commands_map_to_the_documented_requests() {
     // Up to ten GET routes, without the version prefix, comma-separated.
     let (route, request) =
