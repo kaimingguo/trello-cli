@@ -61,7 +61,7 @@ percent-encoding = "2.3.2"
 # attempt including the body (README.md, "Network behavior"). The
 # `rustls` feature verifies against the platform trust store.
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
-rpassword = "7.5.5"
+rpassword = "8.0.0"
 # Only to recognize TLS failures, which are never retried.
 rustls = { version = "0.23.49", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
