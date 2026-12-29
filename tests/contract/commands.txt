@@ -1,0 +1,1396 @@
+trello
+  --connect-timeout <SECONDS>
+  --dry-run
+  --no-input
+  -o, --output <FORMAT> [json, jsonc, table, tsv, yaml, yamlc, none]
+  --profile <NAME>
+  --query <EXPR>
+  --query-file <PATH|->
+  --retries <COUNT>
+  --timeout <SECONDS>
+trello actions
+trello actions board
+trello actions board get
+  <ID>
+  --fields <CSV>
+trello actions card
+trello actions card get
+  <ID>
+  --fields <CSV>
+trello actions delete
+  <ID>
+trello actions field
+trello actions field get
+  <ID>
+  <FIELD>
+trello actions get
+  <ID>
+  --display <BOOL>
+  --entities <BOOL>
+  --fields <CSV>
+  --member <BOOL>
+  --member-creator <BOOL>
+  --member-creator-fields <CSV>
+  --member-fields <CSV>
+trello actions list
+trello actions list get
+  <ID>
+  --fields <CSV>
+trello actions member
+trello actions member get
+  <ID>
+  --fields <CSV>
+trello actions member-creator
+trello actions member-creator get
+  <ID>
+  --fields <CSV>
+trello actions organization
+trello actions organization get
+  <ID>
+  --fields <CSV>
+trello actions reactions
+trello actions reactions create
+  <ID_ACTION>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --native <NATIVE>
+  --short-name <SHORT_NAME>
+  --skin-variation <SKIN_VARIATION>
+  --unified <UNIFIED>
+trello actions reactions delete
+  <ID_ACTION>
+  <ID>
+trello actions reactions get
+  <ID_ACTION>
+  <ID>
+  --emoji <BOOL>
+  --member <BOOL>
+trello actions reactions list
+  <ID_ACTION>
+  --emoji <BOOL>
+  --member <BOOL>
+trello actions reactions-summary
+trello actions reactions-summary get
+  <ID_ACTION>
+trello actions text
+trello actions text update
+  <ID>
+  --value <VALUE> (required)
+trello actions update
+  <ID>
+  --text <TEXT> (required)
+trello applications
+trello applications compliance
+trello applications compliance get
+  <KEY>
+trello auth
+trello auth login
+  --expires <DURATION> [1hour, 1day, 30days, never]
+  --method <METHOD> [browser, token]
+  --no-browser
+  --scope <SCOPES> (repeatable) [read, write, account]
+  --token-stdin
+trello auth logout
+  --revoke
+trello auth status
+  --check
+trello auth token
+  [TOKEN]
+  --token-stdin
+trello batch
+trello batch run
+  --urls <CSV> (required)
+trello boards
+  --fields <CSV>
+  --filter <CSV>
+  --lists <LISTS>
+  --organization <BOOL>
+  --organization-fields <CSV>
+trello boards actions
+trello boards actions list
+  <BOARD_ID>
+  --all
+  --before <BEFORE>
+  --fields <JSON>
+  --filter <CSV>
+  --format <FORMAT>
+  --id-models <CSV>
+  --limit <NUMBER>
+  --member <BOOL>
+  --member-creator <BOOL>
+  --member-creator-fields <MEMBER_CREATOR_FIELDS>
+  --member-fields <MEMBER_FIELDS>
+  --page <NUMBER>
+  --reactions <BOOL>
+  --since <SINCE>
+trello boards board-plugins
+trello boards board-plugins create
+  <ID>
+  --id-plugin <ID_PLUGIN>
+trello boards board-plugins delete
+  <ID>
+  <ID_PLUGIN>
+trello boards board-plugins list
+  <ID>
+trello boards board-stars
+trello boards board-stars list
+  <BOARD_ID>
+  --filter <FILTER>
+trello boards calendar-key
+trello boards calendar-key generate
+  <ID>
+trello boards cards
+trello boards cards filter
+  <ID>
+  <FILTER>
+trello boards cards list
+  <ID>
+trello boards checklists
+trello boards checklists list
+  <ID>
+trello boards create
+  --default-labels <BOOL>
+  --default-lists <BOOL>
+  --desc <DESC>
+  --id-board-source <ID_BOARD_SOURCE>
+  --id-organization <ID_ORGANIZATION>
+  --keep-from-source <KEEP_FROM_SOURCE>
+  --name <NAME> (required)
+  --power-ups <POWER_UPS>
+  --prefs-background <PREFS_BACKGROUND>
+  --prefs-card-aging <PREFS_CARD_AGING>
+  --prefs-card-covers <BOOL>
+  --prefs-comments <PREFS_COMMENTS>
+  --prefs-invitations <PREFS_INVITATIONS>
+  --prefs-permission-level <PREFS_PERMISSION_LEVEL>
+  --prefs-self-join <BOOL>
+  --prefs-voting <PREFS_VOTING>
+trello boards custom-fields
+trello boards custom-fields list
+  <ID>
+trello boards delete
+  <ID>
+trello boards email-key
+trello boards email-key generate
+  <ID>
+trello boards exports
+trello boards exports create
+  <ID>
+  --attachment-age <NUMBER>
+  --attachments <BOOL>
+trello boards exports delete
+  <ID>
+  <ID_EXPORT>
+trello boards exports download
+  <ID>
+  <ID_EXPORT>
+  --download <PATH|-> (required)
+trello boards exports get
+  <ID>
+  <ID_EXPORT>
+trello boards exports most-recent
+trello boards exports most-recent get
+  <ID>
+trello boards field
+trello boards field get
+  <ID>
+  <FIELD>
+trello boards get
+  <ID>
+  --actions <ACTIONS>
+  --board-stars <BOARD_STARS>
+  --card-plugin-data <BOOL>
+  --cards <CARDS>
+  --checklists <CHECKLISTS>
+  --custom-fields <BOOL>
+  --fields <CSV>
+  --labels <LABELS>
+  --lists <LISTS>
+  --members <MEMBERS>
+  --memberships <MEMBERSHIPS>
+  --my-prefs <BOOL>
+  --organization <BOOL>
+  --organization-plugin-data <BOOL>
+  --plugin-data <BOOL>
+  --tags <BOOL>
+trello boards id-tags
+trello boards id-tags create
+  <ID>
+  --value <VALUE> (required)
+trello boards labels
+trello boards labels create
+  <ID>
+  --color <COLOR> (required)
+  --name <NAME> (required)
+trello boards labels list
+  <ID>
+  --fields <JSON>
+  --limit <INT>
+trello boards list
+  --fields <CSV>
+  --filter <CSV>
+  --lists <LISTS>
+  --organization <BOOL>
+  --organization-fields <CSV>
+trello boards lists
+trello boards lists create
+  <ID>
+  --name <NAME> (required)
+  --pos <POS>
+trello boards lists filter
+  <ID>
+  <FILTER>
+trello boards lists list
+  <ID>
+  --card-fields <CSV>
+  --cards <CARDS>
+  --fields <CSV>
+  --filter <FILTER>
+trello boards mark-as-viewed
+  <ID>
+trello boards members
+trello boards members add
+  <ID>
+  <ID_MEMBER>
+  --allow-billable-guest <BOOL>
+  --type <TYPE> (required)
+trello boards members delete
+  <ID>
+  <ID_MEMBER>
+trello boards members invite
+  <ID>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --email <EMAIL> (required)
+  --full-name <FULL_NAME>
+  --type <TYPE>
+trello boards members list
+  <ID>
+trello boards memberships
+trello boards memberships list
+  <ID>
+  --activity <BOOL>
+  --filter <FILTER>
+  --member <BOOL>
+  --member-fields <CSV>
+  --org-member-type <BOOL>
+trello boards memberships update
+  <ID>
+  <ID_MEMBERSHIP>
+  --member-fields <MEMBER_FIELDS>
+  --type <TYPE> (required)
+trello boards my-prefs
+trello boards my-prefs email-position
+trello boards my-prefs email-position update
+  <ID>
+  --value <VALUE> (required)
+trello boards my-prefs id-email-list
+trello boards my-prefs id-email-list update
+  <ID>
+  --value <VALUE> (required)
+trello boards my-prefs show-sidebar
+trello boards my-prefs show-sidebar update
+  <ID>
+  --value <BOOL> (required)
+trello boards my-prefs show-sidebar-activity
+trello boards my-prefs show-sidebar-activity update
+  <ID>
+  --value <BOOL> (required)
+trello boards my-prefs show-sidebar-board-actions
+trello boards my-prefs show-sidebar-board-actions update
+  <ID>
+  --value <BOOL> (required)
+trello boards my-prefs show-sidebar-members
+trello boards my-prefs show-sidebar-members update
+  <ID>
+  --value <BOOL> (required)
+trello boards plugins
+trello boards plugins list
+  <ID>
+  --filter <FILTER>
+trello boards update
+  <ID>
+  --closed <BOOL>
+  --desc <DESC>
+  --id-organization <ID_ORGANIZATION>
+  --name <NAME>
+  --prefs-background <PREFS_BACKGROUND>
+  --prefs-calendar-feed-enabled <BOOL>
+  --prefs-card-aging <PREFS_CARD_AGING>
+  --prefs-card-covers <BOOL>
+  --prefs-comments <PREFS_COMMENTS>
+  --prefs-hide-votes <BOOL>
+  --prefs-invitations <PREFS_INVITATIONS>
+  --prefs-permission-level <PREFS_PERMISSION_LEVEL>
+  --prefs-self-join <BOOL>
+  --prefs-voting <PREFS_VOTING>
+  --subscribed <SUBSCRIBED>
+trello cards
+trello cards actions
+trello cards actions comments
+trello cards actions comments create
+  <ID>
+  --text <TEXT> (required)
+trello cards actions comments delete
+  <ID>
+  <ID_ACTION>
+trello cards actions comments update
+  <ID>
+  <ID_ACTION>
+  --text <TEXT> (required)
+trello cards actions list
+  <ID>
+  --all
+  --filter <CSV>
+  --page <NUMBER>
+trello cards archive
+  <CARD>
+trello cards attachments
+trello cards attachments create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+  --mime-type <MIME_TYPE>
+  --name <NAME>
+  --set-cover <BOOL>
+  --url <URL>
+trello cards attachments delete
+  <ID>
+  <ID_ATTACHMENT>
+trello cards attachments get
+  <ID>
+  <ID_ATTACHMENT>
+  --fields <CSV>
+trello cards attachments list
+  <ID>
+  --fields <CSV>
+  --filter <FILTER>
+trello cards board
+trello cards board get
+  <ID>
+  --fields <CSV>
+trello cards check-item
+trello cards check-item delete
+  <ID>
+  <ID_CHECK_ITEM>
+trello cards check-item get
+  <ID>
+  <ID_CHECK_ITEM>
+  --fields <CSV>
+trello cards check-item update
+  <ID>
+  <ID_CHECK_ITEM>
+  --due <DUE>
+  --due-reminder <NUMBER>
+  --id-checklist <ID_CHECKLIST>
+  --id-member <ID_MEMBER>
+  --name <NAME>
+  --pos <POS>
+  --state <STATE>
+trello cards check-item-states
+trello cards check-item-states list
+  <ID>
+  --fields <CSV>
+trello cards checklist
+trello cards checklist check-item
+trello cards checklist check-item update
+  <ID_CARD>
+  <ID_CHECKLIST>
+  <ID_CHECK_ITEM>
+  --pos <POS>
+trello cards checklists
+trello cards checklists create
+  <ID>
+  --id-checklist-source <ID_CHECKLIST_SOURCE>
+  --name <NAME>
+  --pos <POS>
+trello cards checklists delete
+  <ID>
+  <ID_CHECKLIST>
+trello cards checklists list
+  <ID>
+  --check-item-fields <CSV>
+  --check-items <CHECK_ITEMS>
+  --fields <CSV>
+  --filter <FILTER>
+trello cards complete
+  <CARD>
+  --keep-due
+  --list <NAME|ID>
+trello cards create
+  --address <ADDRESS>
+  --board <NAME|ID>
+  --card-role <CARD_ROLE>
+  --coordinates <COORDINATES>
+  --desc <DESC>
+  --due <DUE>
+  --due-complete <BOOL>
+  --file-source <PATH>
+  --form <NAME=VALUE> (repeatable)
+  --id-card-source <ID_CARD_SOURCE>
+  --id-labels <CSV>
+  --id-list <ID_LIST>
+  --id-members <CSV>
+  --keep-from-source <CSV>
+  --list <NAME|ID>
+  --location-name <LOCATION_NAME>
+  --mime-type <MIME_TYPE>
+  --name <NAME>
+  --pos <POS>
+  --start <START>
+  --url-source <URL_SOURCE>
+trello cards custom-field
+trello cards custom-field item
+trello cards custom-field item update
+  <ID_CARD>
+  <ID_CUSTOM_FIELD>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+trello cards custom-field-items
+trello cards custom-field-items list
+  <ID>
+trello cards custom-fields
+trello cards custom-fields update
+  <ID_CARD>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --custom-field-items <JSON>
+trello cards delete
+  <ID>
+trello cards field
+trello cards field get
+  <ID>
+  <FIELD>
+trello cards get
+  <ID>
+  --actions <ACTIONS>
+  --attachment-fields <CSV>
+  --attachments <ATTACHMENTS>
+  --board <BOOL>
+  --board-fields <CSV>
+  --check-item-states <BOOL>
+  --checklist-fields <CSV>
+  --checklists <CHECKLISTS>
+  --custom-field-items <BOOL>
+  --fields <CSV>
+  --list <BOOL>
+  --member-fields <CSV>
+  --member-voted-fields <CSV>
+  --members <BOOL>
+  --members-voted <BOOL>
+  --plugin-data <BOOL>
+  --sticker-fields <CSV>
+  --stickers <BOOL>
+trello cards id-labels
+trello cards id-labels create
+  <ID>
+  --value <VALUE>
+trello cards id-labels delete
+  <ID>
+  <ID_LABEL>
+trello cards id-members
+trello cards id-members create
+  <ID>
+  --value <VALUE>
+trello cards id-members delete
+  <ID>
+  <ID_MEMBER>
+trello cards labels
+trello cards labels create
+  <ID>
+  --color <COLOR> (required)
+  --name <NAME>
+trello cards list
+trello cards list get
+  <ID>
+  --fields <CSV>
+trello cards mark-associated-notifications-read
+  <ID>
+trello cards members
+trello cards members list
+  <ID>
+  --fields <CSV>
+trello cards members-voted
+trello cards members-voted create
+  <ID>
+  --value <VALUE> (required)
+trello cards members-voted delete
+  <ID>
+  <ID_MEMBER>
+trello cards members-voted list
+  <ID>
+  --fields <CSV>
+trello cards next
+  <CARD>
+trello cards plugin-data
+trello cards plugin-data get
+  <ID>
+trello cards previous
+  <CARD>
+trello cards stickers
+trello cards stickers create
+  <ID>
+  --image <IMAGE> (required)
+  --left <NUMBER> (required)
+  --rotate <NUMBER>
+  --top <NUMBER> (required)
+  --z-index <INT> (required)
+trello cards stickers delete
+  <ID>
+  <ID_STICKER>
+trello cards stickers get
+  <ID>
+  <ID_STICKER>
+  --fields <CSV>
+trello cards stickers list
+  <ID>
+  --fields <CSV>
+trello cards stickers update
+  <ID>
+  <ID_STICKER>
+  --left <NUMBER> (required)
+  --rotate <NUMBER>
+  --top <NUMBER> (required)
+  --z-index <INT> (required)
+trello cards unarchive
+  <CARD>
+trello cards update
+  <ID>
+  --address <ADDRESS>
+  --closed <BOOL>
+  --coordinates <COORDINATES>
+  --cover <JSON>
+  --desc <DESC>
+  --due <DUE>
+  --due-complete <BOOL>
+  --id-attachment-cover <ID_ATTACHMENT_COVER>
+  --id-board <ID_BOARD>
+  --id-labels <CSV>
+  --id-list <ID_LIST>
+  --id-members <CSV>
+  --location-name <LOCATION_NAME>
+  --name <NAME>
+  --pos <POS>
+  --start <START>
+  --subscribed <BOOL>
+trello checklists
+trello checklists board
+trello checklists board get
+  <ID>
+  --fields <CSV>
+trello checklists cards
+trello checklists cards list
+  <ID>
+trello checklists check-items
+trello checklists check-items create
+  <ID>
+  --checked <BOOL>
+  --due <DUE>
+  --due-reminder <NUMBER>
+  --id-member <ID_MEMBER>
+  --name <NAME> (required)
+  --pos <POS>
+trello checklists check-items delete
+  <ID>
+  <ID_CHECK_ITEM>
+trello checklists check-items get
+  <ID>
+  <ID_CHECK_ITEM>
+  --fields <FIELDS>
+trello checklists check-items list
+  <ID>
+  --fields <FIELDS>
+  --filter <FILTER>
+trello checklists create
+  --id-card <ID_CARD> (required)
+  --id-checklist-source <ID_CHECKLIST_SOURCE>
+  --name <NAME>
+  --pos <POS>
+trello checklists delete
+  <ID>
+trello checklists field
+trello checklists field get
+  <ID>
+  <FIELD>
+trello checklists field update
+  <ID>
+  <FIELD>
+  --value <VALUE> (required)
+trello checklists get
+  <ID>
+  --cards <CARDS>
+  --check-item-fields <CSV>
+  --check-items <CHECK_ITEMS>
+  --fields <CSV>
+trello checklists update
+  <ID>
+  --name <NAME>
+  --pos <POS>
+trello custom-fields
+trello custom-fields create
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --display-card-front <BOOL>
+  --id-model <ID_MODEL>
+  --model-type <MODEL_TYPE>
+  --name <NAME>
+  --options <OPTIONS>
+  --pos <POS>
+  --type <TYPE>
+trello custom-fields delete
+  <ID>
+trello custom-fields get
+  <ID>
+trello custom-fields options
+trello custom-fields options create
+  <ID>
+  --body <JSON>
+  --body-file <PATH|->
+  --color <COLOR>
+  --content-type <MEDIA_TYPE>
+  --pos <POS>
+  --value <JSON>
+trello custom-fields options delete
+  <ID>
+  <ID_CUSTOM_FIELD_OPTION>
+trello custom-fields options get
+  <ID>
+  <ID_CUSTOM_FIELD_OPTION>
+trello custom-fields options list
+  <ID>
+trello custom-fields update
+  <ID>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --display-card-front <BOOL>
+  --name <NAME>
+  --pos <POS>
+trello emoji
+trello emoji list
+  --locale <LOCALE>
+  --spritesheets <BOOL>
+trello enterprises
+trello enterprises admins
+trello enterprises admins delete
+  <ID>
+  <ID_MEMBER>
+trello enterprises admins list
+  <ID>
+  --fields <FIELDS>
+trello enterprises admins update
+  <ID>
+  <ID_MEMBER>
+trello enterprises auditlog
+trello enterprises auditlog list
+  <ID>
+trello enterprises claimable-organizations
+trello enterprises claimable-organizations get
+  <ID>
+  --active-since <ACTIVE_SINCE>
+  --cursor <CURSOR>
+  --inactive-since <INACTIVE_SINCE>
+  --limit <INT>
+  --name <NAME>
+trello enterprises get
+  <ID>
+  --fields <CSV>
+  --member-count <INT>
+  --member-fields <MEMBER_FIELDS>
+  --member-filter <MEMBER_FILTER>
+  --member-sort <MEMBER_SORT>
+  --member-sort-by <MEMBER_SORT_BY>
+  --member-sort-order <MEMBER_SORT_ORDER>
+  --member-start-index <INT>
+  --members <MEMBERS>
+  --organization-fields <ORGANIZATION_FIELDS>
+  --organization-memberships <ORGANIZATION_MEMBERSHIPS>
+  --organization-paid-accounts <BOOL>
+  --organizations <ORGANIZATIONS>
+trello enterprises join-requests
+trello enterprises join-requests decline
+  <ID>
+  --id-organizations <ID_ORGANIZATIONS> (repeatable) (required)
+trello enterprises members
+trello enterprises members deactivated
+trello enterprises members deactivated update
+  <ID>
+  <ID_MEMBER>
+  --board-fields <CSV>
+  --fields <CSV>
+  --organization-fields <CSV>
+  --value <BOOL> (required)
+trello enterprises members get
+  <ID>
+  <ID_MEMBER>
+  --board-fields <BOARD_FIELDS>
+  --fields <CSV>
+  --organization-fields <ORGANIZATION_FIELDS>
+trello enterprises members licensed
+trello enterprises members licensed update
+  <ID>
+  <ID_MEMBER>
+  --value <BOOL> (required)
+trello enterprises members list
+  <ID>
+  --board-fields <BOARD_FIELDS>
+  --count <COUNT>
+  --fields <FIELDS>
+  --filter <FILTER>
+  --organization-fields <ORGANIZATION_FIELDS>
+  --sort <SORT>
+  --sort-by <SORT_BY>
+  --sort-order <SORT_ORDER>
+  --start-index <INT>
+trello enterprises organizations
+trello enterprises organizations bulk-accept
+  <ID>
+  <ID_ORGANIZATIONS>
+trello enterprises organizations delete
+  <ID>
+  <ID_ORG>
+trello enterprises organizations list
+  <ID>
+  --all
+  --count <INT>
+  --fields <CSV>
+  --filter <FILTER>
+  --start-index <INT>
+trello enterprises organizations transfer
+  <ID>
+  --id-organization <ID_ORGANIZATION> (required)
+trello enterprises pending-organizations
+trello enterprises pending-organizations list
+  <ID>
+  --active-since <ACTIVE_SINCE>
+  --inactive-since <INACTIVE_SINCE>
+trello enterprises signup-url
+trello enterprises signup-url get
+  <ID>
+  --authenticate <BOOL>
+  --confirmation-accepted <BOOL>
+  --return-url <RETURN_URL>
+  --tos-accepted <BOOL>
+trello enterprises tokens
+trello enterprises tokens create
+  <ID>
+  --expiration <EXPIRATION>
+trello enterprises transferrable
+trello enterprises transferrable bulk
+trello enterprises transferrable bulk get
+  <ID>
+  <ID_ORGANIZATIONS>
+trello enterprises transferrable organization
+trello enterprises transferrable organization get
+  <ID>
+  <ID_ORGANIZATION>
+trello enterprises users
+trello enterprises users list
+  <ID>
+  --active-since <ACTIVE_SINCE>
+  --admin <BOOL>
+  --collaborator <BOOL>
+  --cursor <CURSOR>
+  --deactivated <BOOL>
+  --inactive-since <INACTIVE_SINCE>
+  --licensed <BOOL>
+  --managed <BOOL>
+  --search <SEARCH>
+trello labels
+trello labels create
+  --color <COLOR> (required)
+  --id-board <ID_BOARD> (required)
+  --name <NAME> (required)
+trello labels delete
+  <ID>
+trello labels field
+trello labels field update
+  <ID>
+  <FIELD>
+  --value <VALUE> (required)
+trello labels get
+  <ID>
+  --fields <CSV>
+trello labels update
+  <ID>
+  --color <COLOR>
+  --name <NAME>
+trello lists
+trello lists actions
+trello lists actions list
+  <ID>
+  --filter <CSV>
+trello lists archive-all-cards
+  <ID>
+trello lists board
+trello lists board get
+  <ID>
+  --fields <CSV>
+trello lists cards
+trello lists cards list
+  <ID>
+trello lists closed
+trello lists closed update
+  <ID>
+  --value <VALUE>
+trello lists create
+  --id-board <ID_BOARD> (required)
+  --id-list-source <ID_LIST_SOURCE>
+  --name <NAME> (required)
+  --pos <POS>
+trello lists field
+trello lists field update
+  <ID>
+  <FIELD>
+  --value <VALUE>
+trello lists get
+  <ID>
+  --fields <CSV>
+trello lists id-board
+trello lists id-board update
+  <ID>
+  --value <VALUE> (required)
+trello lists move-all-cards
+  <ID>
+  --id-board <ID_BOARD> (required)
+  --id-list <ID_LIST> (required)
+trello lists update
+  <ID>
+  --closed <BOOL>
+  --id-board <ID_BOARD>
+  --name <NAME>
+  --pos <POS>
+  --subscribed <BOOL>
+trello members
+trello members actions
+trello members actions list
+  <ID>
+  --filter <CSV>
+trello members avatar
+trello members avatar create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+trello members board-backgrounds
+trello members board-backgrounds create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+trello members board-backgrounds delete
+  <ID>
+  <ID_BACKGROUND>
+trello members board-backgrounds get
+  <ID>
+  <ID_BACKGROUND>
+  --fields <CSV>
+trello members board-backgrounds list
+  <ID>
+  --filter <FILTER>
+trello members board-backgrounds update
+  <ID>
+  <ID_BACKGROUND>
+  --brightness <BRIGHTNESS>
+  --tile <BOOL>
+trello members board-stars
+trello members board-stars create
+  <ID>
+  --id-board <ID_BOARD> (required)
+  --pos <POS> (required)
+trello members board-stars delete
+  <ID>
+  <ID_STAR>
+trello members board-stars get
+  <ID>
+  <ID_STAR>
+trello members board-stars list
+  <ID>
+trello members board-stars update
+  <ID>
+  <ID_STAR>
+  --pos <POS>
+trello members boards
+trello members boards list
+  <ID>
+  --fields <CSV>
+  --filter <CSV>
+  --lists <LISTS>
+  --organization <BOOL>
+  --organization-fields <CSV>
+trello members boards-invited
+trello members boards-invited list
+  <ID>
+  --fields <CSV>
+trello members cards
+trello members cards list
+  <ID>
+  --filter <FILTER>
+trello members custom-board-backgrounds
+trello members custom-board-backgrounds create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+trello members custom-board-backgrounds delete
+  <ID>
+  <ID_BACKGROUND>
+trello members custom-board-backgrounds get
+  <ID>
+  <ID_BACKGROUND>
+trello members custom-board-backgrounds list
+  <ID>
+trello members custom-board-backgrounds update
+  <ID>
+  <ID_BACKGROUND>
+  --brightness <BRIGHTNESS>
+  --tile <BOOL>
+trello members custom-emoji
+trello members custom-emoji create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+  --name <NAME> (required)
+trello members custom-emoji get
+  <ID>
+  <ID_EMOJI>
+  --fields <CSV>
+trello members custom-emoji list
+  <ID>
+trello members custom-stickers
+trello members custom-stickers create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+trello members custom-stickers delete
+  <ID>
+  <ID_STICKER>
+trello members custom-stickers get
+  <ID>
+  <ID_STICKER>
+  --fields <CSV>
+trello members custom-stickers list
+  <ID>
+trello members field
+trello members field get
+  <ID>
+  <FIELD>
+trello members get
+  <ID>
+  --actions <ACTIONS>
+  --board-backgrounds <BOARD_BACKGROUNDS>
+  --board-stars <BOOL>
+  --boards <BOARDS>
+  --boards-invited <CSV>
+  --boards-invited-fields <CSV>
+  --cards <CARDS>
+  --custom-board-backgrounds <CUSTOM_BOARD_BACKGROUNDS>
+  --custom-emoji <CUSTOM_EMOJI>
+  --custom-stickers <CUSTOM_STICKERS>
+  --fields <CSV>
+  --notifications <NOTIFICATIONS>
+  --organization-fields <CSV>
+  --organization-paid-account <BOOL>
+  --organizations <ORGANIZATIONS>
+  --organizations-invited <ORGANIZATIONS_INVITED>
+  --organizations-invited-fields <CSV>
+  --paid-account <BOOL>
+  --saved-searches <BOOL>
+  --tokens <TOKENS>
+trello members notification-channel-settings
+trello members notification-channel-settings blocked-keys
+trello members notification-channel-settings blocked-keys update
+  <ID>
+  <CHANNEL>
+  <BLOCKED_KEYS>
+trello members notification-channel-settings get
+  <ID>
+  <CHANNEL>
+trello members notification-channel-settings list
+  <ID>
+trello members notification-channel-settings update
+  <ID>
+  --blocked-keys <JSON>
+  --body <JSON>
+  --body-file <PATH|->
+  --channel <CHANNEL>
+  --content-type <MEDIA_TYPE>
+trello members notification-channel-settings update-channel
+  <ID>
+  <CHANNEL>
+  --blocked-keys <JSON>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+trello members notifications
+trello members notifications list
+  <ID>
+  --all
+  --before <BEFORE>
+  --display <BOOL>
+  --entities <BOOL>
+  --fields <CSV>
+  --filter <FILTER>
+  --limit <INT>
+  --member-creator <BOOL>
+  --member-creator-fields <CSV>
+  --page <INT>
+  --read-filter <READ_FILTER>
+  --since <SINCE>
+trello members one-time-messages
+trello members one-time-messages dismiss
+  <ID>
+  --value <VALUE> (required)
+trello members organizations
+trello members organizations list
+  <ID>
+  --fields <CSV>
+  --filter <FILTER>
+  --paid-account <BOOL>
+trello members organizations-invited
+trello members organizations-invited list
+  <ID>
+  --fields <CSV>
+trello members saved-searches
+trello members saved-searches create
+  <ID>
+  --api-query <API_QUERY> (required)
+  --name <NAME> (required)
+  --pos <POS> (required)
+trello members saved-searches delete
+  <ID>
+  <ID_SEARCH>
+trello members saved-searches get
+  <ID>
+  <ID_SEARCH>
+trello members saved-searches list
+  <ID>
+trello members saved-searches update
+  <ID>
+  <ID_SEARCH>
+  --api-query <API_QUERY>
+  --name <NAME>
+  --pos <POS>
+trello members tokens
+trello members tokens list
+  <ID>
+  --webhooks <BOOL>
+trello members update
+  <ID>
+  --avatar-source <AVATAR_SOURCE>
+  --bio <BIO>
+  --full-name <FULL_NAME>
+  --initials <INITIALS>
+  --prefs-color-blind <BOOL>
+  --prefs-locale <PREFS_LOCALE>
+  --prefs-minutes-between-summaries <INT>
+  --username <USERNAME>
+trello notifications
+trello notifications board
+trello notifications board get
+  <ID>
+  --fields <CSV>
+trello notifications card
+trello notifications card get
+  <ID>
+  --fields <CSV>
+trello notifications field
+trello notifications field get
+  <ID>
+  <FIELD>
+trello notifications get
+  <ID>
+  --board <BOOL>
+  --board-fields <CSV>
+  --card <BOOL>
+  --card-fields <CSV>
+  --display <BOOL>
+  --entities <BOOL>
+  --fields <CSV>
+  --list <BOOL>
+  --member <BOOL>
+  --member-creator <BOOL>
+  --member-creator-fields <CSV>
+  --member-fields <CSV>
+  --organization <BOOL>
+  --organization-fields <CSV>
+trello notifications list
+trello notifications list get
+  <ID>
+  --fields <CSV>
+trello notifications member
+trello notifications member get
+  <ID>
+  --fields <CSV>
+trello notifications member-creator
+trello notifications member-creator get
+  <ID>
+  --fields <CSV>
+trello notifications organization
+trello notifications organization get
+  <ID>
+  --fields <CSV>
+trello notifications read-all
+  --ids <CSV>
+  --read <BOOL>
+trello notifications unread
+trello notifications unread update
+  <ID>
+  --value <VALUE>
+trello notifications update
+  <ID>
+  --unread <BOOL>
+trello plugins
+trello plugins compliance
+trello plugins compliance member-privacy
+trello plugins compliance member-privacy get
+  <ID>
+trello plugins get
+  <ID>
+trello plugins listings
+trello plugins listings create
+  <ID_PLUGIN>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --description <DESCRIPTION>
+  --locale <LOCALE>
+  --name <NAME>
+  --overview <OVERVIEW>
+trello plugins listings update
+  <ID_PLUGIN>
+  <ID_LISTING>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --description <DESCRIPTION>
+  --locale <LOCALE>
+  --name <NAME>
+  --overview <OVERVIEW>
+trello plugins update
+  <ID>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+trello profile
+trello profile delete
+trello profile list
+trello profile set
+  --api-key <KEY>
+  --clear-default-output
+  --default-output <FORMAT> [json, jsonc, table, tsv, yaml, yamlc, none]
+trello search
+  --all
+  --api-query <API_QUERY> (required)
+  --board-fields <CSV>
+  --board-organization <BOOL>
+  --boards-limit <INT>
+  --card-attachments <CARD_ATTACHMENTS>
+  --card-board <BOOL>
+  --card-fields <CSV>
+  --card-list <BOOL>
+  --card-members <BOOL>
+  --card-stickers <BOOL>
+  --cards-limit <INT>
+  --cards-page <NUMBER>
+  --id-boards <CSV>
+  --id-cards <CSV>
+  --id-organizations <CSV>
+  --member-fields <CSV>
+  --members-limit <INT>
+  --model-types <CSV>
+  --organization-fields <CSV>
+  --organizations-limit <INT>
+  --partial <BOOL>
+trello search all
+  --all
+  --api-query <API_QUERY> (required)
+  --board-fields <CSV>
+  --board-organization <BOOL>
+  --boards-limit <INT>
+  --card-attachments <CARD_ATTACHMENTS>
+  --card-board <BOOL>
+  --card-fields <CSV>
+  --card-list <BOOL>
+  --card-members <BOOL>
+  --card-stickers <BOOL>
+  --cards-limit <INT>
+  --cards-page <NUMBER>
+  --id-boards <CSV>
+  --id-cards <CSV>
+  --id-organizations <CSV>
+  --member-fields <CSV>
+  --members-limit <INT>
+  --model-types <CSV>
+  --organization-fields <CSV>
+  --organizations-limit <INT>
+  --partial <BOOL>
+trello search members
+  --api-query <API_QUERY> (required)
+  --id-board <ID_BOARD>
+  --id-organization <ID_ORGANIZATION>
+  --limit <INT>
+  --only-org-members <BOOL>
+trello skill
+trello skill install
+  <AGENT> [claude-code, codex, copilot]
+trello tokens
+trello tokens delete
+  <TOKEN>
+trello tokens get
+  <TOKEN>
+  --fields <CSV>
+  --webhooks <BOOL>
+trello tokens member
+trello tokens member get
+  <TOKEN>
+  --fields <CSV>
+trello tokens webhooks
+trello tokens webhooks create
+  <TOKEN>
+  --callback-url <CALLBACK_URL> (required)
+  --description <DESCRIPTION>
+  --id-model <ID_MODEL> (required)
+trello tokens webhooks delete
+  <TOKEN>
+  <ID_WEBHOOK>
+trello tokens webhooks get
+  <TOKEN>
+  <ID_WEBHOOK>
+trello tokens webhooks list
+  <TOKEN>
+trello tokens webhooks update
+  <TOKEN>
+  <ID_WEBHOOK>
+  --callback-url <CALLBACK_URL>
+  --description <DESCRIPTION>
+  --id-model <ID_MODEL>
+trello webhooks
+trello webhooks create
+  --active <BOOL>
+  --callback-url <CALLBACK_URL> (required)
+  --description <DESCRIPTION>
+  --id-model <ID_MODEL> (required)
+trello webhooks delete
+  <ID>
+trello webhooks field
+trello webhooks field get
+  <ID>
+  <FIELD>
+trello webhooks get
+  <ID>
+trello webhooks update
+  <ID>
+  --active <BOOL>
+  --callback-url <CALLBACK_URL>
+  --description <DESCRIPTION>
+  --id-model <ID_MODEL>
+trello workspaces
+trello workspaces actions
+trello workspaces actions list
+  <ID>
+trello workspaces boards
+trello workspaces boards list
+  <ID>
+  --fields <CSV>
+  --filter <CSV>
+trello workspaces create
+  --desc <DESC>
+  --display-name <DISPLAY_NAME> (required)
+  --name <NAME>
+  --website <WEBSITE>
+trello workspaces delete
+  <ID>
+trello workspaces exports
+trello workspaces exports create
+  <ID>
+  --attachments <BOOL>
+trello workspaces exports list
+  <ID>
+trello workspaces field
+trello workspaces field get
+  <ID>
+  <FIELD>
+trello workspaces get
+  <ID>
+trello workspaces logo
+trello workspaces logo create
+  <ID>
+  --file <PATH>
+  --form <NAME=VALUE> (repeatable)
+trello workspaces logo delete
+  <ID>
+trello workspaces members
+trello workspaces members deactivated
+trello workspaces members deactivated update
+  <ID>
+  <ID_MEMBER>
+  --value <BOOL> (required)
+trello workspaces members delete
+  <ID>
+  <ID_MEMBER>
+trello workspaces members delete-all
+  <ID>
+  <ID_MEMBER>
+trello workspaces members invite
+  <ID>
+  --email <EMAIL> (required)
+  --full-name <FULL_NAME> (required)
+  --type <TYPE>
+trello workspaces members list
+  <ID>
+trello workspaces members update
+  <ID>
+  <ID_MEMBER>
+  --type <TYPE> (required)
+trello workspaces memberships
+trello workspaces memberships get
+  <ID>
+  <ID_MEMBERSHIP>
+  --member <BOOL>
+trello workspaces memberships list
+  <ID>
+  --filter <CSV>
+  --member <BOOL>
+trello workspaces new-billable-guests
+trello workspaces new-billable-guests get
+  <ID>
+  <ID_BOARD>
+trello workspaces plugin-data
+trello workspaces plugin-data list
+  <ID>
+trello workspaces prefs
+trello workspaces prefs associated-domain
+trello workspaces prefs associated-domain delete
+  <ID>
+trello workspaces prefs org-invite-restrict
+trello workspaces prefs org-invite-restrict delete
+  <ID>
+trello workspaces tags
+trello workspaces tags create
+  <ID>
+  --body <JSON>
+  --body-file <PATH|->
+  --content-type <MEDIA_TYPE>
+  --name <NAME>
+trello workspaces tags delete
+  <ID>
+  <ID_TAG>
+trello workspaces tags list
+  <ID>
+trello workspaces update
+  <ID>
+  --desc <DESC>
+  --display-name <DISPLAY_NAME>
+  --name <NAME>
+  --prefs-associated-domain <PREFS_ASSOCIATED_DOMAIN>
+  --prefs-board-visibility-restrict-org <PREFS_BOARD_VISIBILITY_RESTRICT_ORG>
+  --prefs-board-visibility-restrict-private <PREFS_BOARD_VISIBILITY_RESTRICT_PRIVATE>
+  --prefs-board-visibility-restrict-public <PREFS_BOARD_VISIBILITY_RESTRICT_PUBLIC>
+  --prefs-external-members-disabled <BOOL>
+  --prefs-google-apps-version <INT>
+  --prefs-org-invite-restrict <PREFS_ORG_INVITE_RESTRICT>
+  --prefs-permission-level <PREFS_PERMISSION_LEVEL>
+  --website <WEBSITE>

@@ -52,13 +52,18 @@ prints the current numbers.
 - [x] Enable the `batch` group.
 - [x] Enable the `emoji` group.
 
+### 1.0.0
+
+- [x] Review the 1.0 contract: exit codes, output shapes, flag names, and
+      the config file. README.md ("Stability") states it, and
+      `tests/contract.rs` checks it.
+
 ### Later releases
 
 - [ ] Split out a supported Rust library: a `trello-api` crate with the
       HTTP client, credentials, redaction, and route table, which the CLI
-      depends on. Specify its public API below first (before 1.0.0).
-- [ ] Review the 1.0 contract: exit codes, output shapes, flag names, and
-      the config file (1.0.0).
+      depends on. Specify its public API below first. It is outside the
+      1.0 contract, so it can ship in any 1.x release.
 
 ### Project chores
 

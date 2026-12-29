@@ -11,6 +11,15 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+### Added
+
+- README.md "Stability" defines the 1.0 contract: the commands, flags,
+  exit status, output formats, the CLI's own result fields, and the
+  configuration that semantic versioning covers, and what it leaves out,
+  such as the `table` layout, message wording, and the Rust library.
+- `tests/contract/commands.txt` records every command, argument, and flag,
+  and CI fails if the command surface stops matching it.
+
 ## [0.5.0] - 2026-12-28
 
 The `enterprises`, `plugins`, `applications`, `batch`, and `emoji` groups:

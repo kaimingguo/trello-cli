@@ -123,6 +123,13 @@ individual routes.
   `APPDATA`, and `XDG_CONFIG_HOME`, and inject stores and consoles.
 - **Query fixtures** are pinned to jq 1.8.2. Record intended differences
   in `KNOWN_DIFFERENCES` and in `docs/query.md`.
+- **The 1.0 contract** is in README.md ("Stability") and
+  `tests/contract.rs`. A new command or flag changes
+  `tests/contract/commands.txt`: regenerate it with
+  `TRELLO_UPDATE_FIXTURES=1 cargo test --test contract` and check that
+  the diff only adds lines. Renaming or removing anything there, or a
+  result field, is a breaking change that needs a major version; ask
+  before making one.
 - **Output golden files** live in `src/output/testdata/`. After an
   intended change, regenerate them with `TRELLO_UPDATE_FIXTURES=1 cargo
   test` and review the diff.
