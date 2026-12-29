@@ -20,7 +20,7 @@ The version plan is a proposal; reorder it as priorities change.
 | 0.3.0 | Members (released 2026-12-23) | The `members` group (45 commands), member profile URLs as IDs, and clearer URL error wording. |
 | 0.4.0 | Workspaces, notifications, and card actions (released 2026-12-25) | `cards archive`, `cards unarchive`, and `cards complete`; `workspaces` (26), `notifications` (11), `custom-fields` (8), `tokens` (8), and `webhooks` (5). |
 | 0.5.0 | Full coverage (released 2026-12-28) | `enterprises` (21), `plugins` (5), `applications` (1), `batch` (1), and `emoji` (1): all 262 inventory commands. |
-| 1.0.0 | Stable contract | No new behavior. Freeze the exit codes, output shapes, flag names, and configuration format, and commit to semantic versioning for them. |
+| 1.0.0 | Stable contract (released 2026-12-30) | No new behavior. Freeze the exit codes, output shapes, flag names, and configuration format, and commit to semantic versioning for them. |
 
 Coverage today: 262 of 262 commands. `cargo xtask inventory coverage`
 prints the current numbers.
@@ -52,13 +52,18 @@ prints the current numbers.
 - [x] Enable the `batch` group.
 - [x] Enable the `emoji` group.
 
+### 1.0.0
+
+- [x] Review the 1.0 contract: exit codes, output shapes, flag names, and
+      the config file. README.md ("Stability") states it, and
+      `tests/contract.rs` checks it.
+
 ### Later releases
 
 - [ ] Split out a supported Rust library: a `trello-api` crate with the
       HTTP client, credentials, redaction, and route table, which the CLI
-      depends on. Specify its public API below first (before 1.0.0).
-- [ ] Review the 1.0 contract: exit codes, output shapes, flag names, and
-      the config file (1.0.0).
+      depends on. Specify its public API below first. It is outside the
+      1.0 contract, so it can ship in any 1.x release.
 
 ### Project chores
 

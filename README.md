@@ -56,11 +56,10 @@ run today:
 
 ## Roadmap
 
-v0.5 added the `enterprises`, `plugins`, `applications`, `batch`, and
-`emoji` groups, so all 262 inventory commands run;
-[CHANGELOG.md](CHANGELOG.md) lists every release. Next is v1.0: no new
-behavior, but a stable contract for exit codes, output shapes, flag names,
-and the configuration format.
+v1.0 is the first stable release. All 262 inventory commands run, and
+the command-line contract in "Stability" follows semantic versioning;
+[CHANGELOG.md](CHANGELOG.md) lists every release. Next is a supported Rust
+library, the `trello-api` crate.
 [docs/SPEC.md](docs/SPEC.md) holds the version plan, the to-do list, and the
 specification of planned features.
 
@@ -80,9 +79,9 @@ Each archive has a `.sha256` checksum next to it. Extract the `trello`
 binary (`trello.exe` on Windows) and put it on your `PATH`:
 
 ```sh
-shasum -a 256 -c trello-v0.5.0-macos-arm64.tar.gz.sha256
-tar -xzf trello-v0.5.0-macos-arm64.tar.gz
-sudo install trello-v0.5.0-macos-arm64/trello /usr/local/bin/
+shasum -a 256 -c trello-v1.0.0-macos-arm64.tar.gz.sha256
+tar -xzf trello-v1.0.0-macos-arm64.tar.gz
+sudo install trello-v1.0.0-macos-arm64/trello /usr/local/bin/
 ```
 
 The macOS binary is not notarized. If a browser download is blocked, clear
@@ -564,6 +563,65 @@ writing.
 | 6 | The query failed to evaluate or exceeded its limits. |
 | 130 | Cancelled. |
 
+## Stability
+
+From 1.0.0, releases follow [semantic versioning][semver] for the
+command-line contract below. A breaking change to it needs a new major
+version. A minor release may add commands, flags, fields, and values.
+
+**The contract:**
+
+- **Commands, arguments, and flags:** every command path, positional
+  argument, flag, and alias, as listed in
+  [`tests/contract/commands.txt`](tests/contract/commands.txt). CI fails if
+  the command surface stops matching that file.
+- **Exit status:** the codes and meanings under "Exit status".
+- **Output formats:** the format names, and the shape of `json`, `jsonc`,
+  `yaml`, `yamlc`, and `tsv` output.
+- **The CLI's own results,** listed below. A field may be added, but none is
+  renamed, removed, or given a different type.
+- **Configuration:** the config file's location and keys, the environment
+  variables, and the order in which settings resolve.
+
+**Outside the contract,** and free to change in any release:
+
+- The `table` format's layout, which is for people. Use `json` or `tsv` in
+  scripts.
+- The wording of help, errors, warnings, notes, and dry-run `steps`.
+- Trello's API responses, which the CLI passes through unchanged. If Trello
+  changes or retires a route, its command changes with it: the CLI labels
+  deprecated routes in help and on stderr, but cannot keep a retired route
+  working.
+- The Rust library in the `trello-wrapper` crate (see "Install with Cargo").
+- The minimum supported Rust version, which may rise in a minor release.
+
+**The CLI's own results:**
+
+| Command | Fields |
+| --- | --- |
+| `auth login`, `auth token` | `profile`, `method` (`browser` or `token`), `status` (`saved`), `member_id` |
+| `auth status` | `profile`; `key_source` and `token_source` (`env`, `profile`, or `missing`); `state` (`missing`, `present`, or `verified`) |
+| `auth logout` | `profile`, `removed`, `revoked` (booleans) |
+| `profile set`, `profile delete` | `profile`, `status` (`saved`, `deleted`, or `unchanged`) |
+| `profile list` | An array of `profile`, `api_key_configured` (boolean), `output` (a format or null) |
+| `skill install` | `agent`, `destination`, `status` (`installed` or `unchanged`) |
+
+**Dry-run plans** share `dry_run` (true), `kind`, `command`, and `steps`.
+`kind` decides the other fields:
+
+| `kind` | Other fields |
+| --- | --- |
+| `http` | `method`, `path`, `params` (an array of `name` and `value`), `body` (null, or `mode`, `media_type`, and `files`), `auth_required`, `pagination` (`single` or `all`), `download` (null or a path) |
+| `auth`, `profile` | `profile` (null for `profile list`), `action` (the operation, such as `login`) |
+| `skill` | `agent`, `destination`, `status` (`create`, `reuse`, or `conflict`) |
+
+**The config file** holds one `[profiles.<name>]` table per profile, with
+`api_key`, `output`, and `token_stored`. Keys the CLI does not know are kept
+when it rewrites the file, so a newer version's settings survive an older
+version.
+
+[semver]: https://semver.org/
+
 ## Development
 
 CI (`.github/workflows/ci.yml`) runs three jobs:
@@ -667,6 +725,7 @@ inventory.
 | `src/transfer.rs` | Uploads and downloads. |
 | `src/skill.rs`, `skills/` | The agent skill installer and the bundled skill. |
 | `tests/cli.rs` | End-to-end tests of the binary in an isolated home directory. |
+| `tests/contract.rs`, `tests/contract/` | The 1.0 contract: the command surface, result fields, and config format. |
 | `xtask/` | Inventory generation and checks. |
 
 ## License

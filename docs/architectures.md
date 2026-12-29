@@ -261,6 +261,7 @@ inventory/openapi/trello-swagger.v3.json   pinned export, checked by sha256
 | Mappings | `src/api_tests.rs` | Each group's commands checked against Trello's documented method, path, and parameters, written independently of the inventory |
 | Queries | `src/query/tests.rs` | Fixtures pinned to jq 1.8.2 outputs, with documented differences |
 | Output | `src/output/fixtures.rs` | Golden outputs for all seven formats |
+| Contract | `tests/contract.rs` | The command surface against `tests/contract/commands.txt`, and the exact fields of the CLI's own results and the config file (README.md, "Stability"). |
 | End to end | `tests/cli.rs` | The real binary in a `Sandbox` home directory. `WatchedProxy` asserts that no connection happened, and `snapshot` asserts that no files changed. |
 
 Live Trello calls are not part of the automated suite.

@@ -11,6 +11,20 @@ rename **Unreleased** to the version and date, then start a new empty
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
+The first stable release. It adds no new behavior: it states the
+command-line contract that semantic versioning now covers.
+
+### Added
+
+- README.md "Stability" defines the 1.0 contract: the commands, flags,
+  exit status, output formats, the CLI's own result fields, and the
+  configuration that semantic versioning covers, and what it leaves out,
+  such as the `table` layout, message wording, and the Rust library.
+- `tests/contract/commands.txt` records every command, argument, and flag,
+  and CI fails if the command surface stops matching it.
+
 ## [0.5.0] - 2026-12-28
 
 The `enterprises`, `plugins`, `applications`, `batch`, and `emoji` groups:
@@ -162,7 +176,8 @@ Linux, and Windows.
   Windows x86-64, each with a SHA-256 checksum, plus a `Dockerfile` for a
   container image.
 
-[Unreleased]: https://github.com/kaimingguo/trello-cli/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/kaimingguo/trello-cli/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/kaimingguo/trello-cli/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/kaimingguo/trello-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kaimingguo/trello-cli/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kaimingguo/trello-cli/compare/v0.2.0...v0.3.0
